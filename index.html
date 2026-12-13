@@ -38,7 +38,7 @@
     };
   </script>
 
-  <!-- Fonts, Markdown, Syntax Highlighting, SheetJS & Icons -->
+  <!-- Fonts, Markdown, Syntax Highlighting, SheetJS, KaTeX, PDF.js & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -47,6 +47,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
     body {
@@ -204,7 +208,7 @@
       </div>
       <div class="flex items-center justify-between text-gptMuted">
         <span id="live-weather-display" class="truncate">Fetching local weather...</span>
-        <button onclick="refreshLiveEnvironment(true)" class="hover:text-white ml-1 shrink-0 cursor-pointer" title="Refresh location & weather">
+        <button onclick="refreshLiveEnvironment(true)" class="hover:text-white ml-1 shrink-0 cursor-pointer" title="Refresh GPS location & weather">
           <i data-lucide="locate-fixed" class="w-3 h-3"></i>
         </button>
       </div>
@@ -297,7 +301,7 @@
               <textarea
                 id="prompt-input"
                 rows="1"
-                placeholder="Ask anything, check weather/timezones, or start a quiz..."
+                placeholder="Ask anything, upload PDF/CSV/images, or start a quiz..."
                 onkeydown="handleInputKeydown(event)"
                 oninput="autoResizeTextarea(this)"
                 class="w-full bg-transparent text-[15px] text-gray-100 placeholder-gptMuted px-1.5 py-1 resize-none focus:outline-none max-h-48 leading-relaxed"
@@ -305,8 +309,8 @@
 
               <div class="flex items-center justify-between pt-1.5 gap-1">
                 <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-                  <input type="file" id="file-input" class="hidden" multiple accept="image/*,.csv,.xlsx,.xls,.txt,.md,.json,.js,.py,.html,.css" onchange="handleFileSelect(event)" />
-                  <button onclick="document.getElementById('file-input').click()" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition shrink-0 cursor-pointer" title="Upload images, CSV, Excel, or code">
+                  <input type="file" id="file-input" class="hidden" multiple accept="image/*,.pdf,.csv,.xlsx,.xls,.txt,.md,.json,.js,.py,.html,.css" onchange="handleFileSelect(event)" />
+                  <button onclick="document.getElementById('file-input').click()" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition shrink-0 cursor-pointer" title="Upload images, PDF, CSV, Excel, or code">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                   </button>
 
@@ -348,7 +352,7 @@
             </div>
 
             <div class="flex items-center justify-between text-[11px] text-gptMuted mt-2 px-1">
-              <span>Asta Pro • Live Timezones, Weather & Memory Active</span>
+              <span>Asta Pro • Live Timezones, Weather, KaTeX Math & PDF Reader</span>
               <span id="mobile-depth-indicator" class="sm:hidden text-gray-300 cursor-pointer underline" onclick="cycleResponseDepth()">Style: Balanced</span>
             </div>
           </div>
@@ -712,7 +716,6 @@
     async function refreshLiveEnvironment(askGeoPermission = false) {
       const wEl = document.getElementById('live-weather-display');
 
-      // 1. Device Battery Status
       if (navigator.getBattery) {
         try {
           const bat = await navigator.getBattery();
@@ -720,7 +723,6 @@
         } catch (_) {}
       }
 
-      // 2. Try Browser GPS if requested or already granted, else IP geolocation fallback
       const resolveViaIP = async () => {
         try {
           const ipRes = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
@@ -1087,6 +1089,18 @@
       }
     }
 
+    function renderMathInContainer(container) {
+      if (window.renderMathInElement) {
+        renderMathInElement(container, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
     function renderMessages(preserveScroll = false) {
       const container = document.getElementById('messages-container');
       const prevScrollTop = container.scrollTop;
@@ -1126,6 +1140,7 @@
       container.innerHTML = chat.messages.map((msg, idx) => buildMessageHTML(msg, idx)).join('');
       enhanceCodeBlocks(container);
       enhanceInteractiveQuizAndPills(container);
+      renderMathInContainer(container);
       lucide.createIcons();
 
       if (preserveScroll || state.isUserScrolledUp) {
@@ -1503,7 +1518,6 @@ ${code}
       const lastUserMsg = chat.messages[assistantIdx - 1];
       const promptText = lastUserMsg?.content || '';
 
-      // 1. Live Clock, Timezones & Device Telemetry
       const timeInfo = getLiveTimeSnapshot();
       let liveEnvBlock = `Live Environment Context:
 - User Local Date & Time: ${timeInfo.localFull}
@@ -1512,7 +1526,6 @@ ${code}
 - User Local Weather: ${state.env.weatherSummary}
 - Device Battery: ${state.env.battery} | Online: ${navigator.onLine ? 'Yes' : 'Offline'}`;
 
-      // 2. Auto-detect city weather queries (e.g., "weather in Tokyo", "temperature at Durgapur")
       const cityMatch = promptText.match(/\b(?:weather|temperature|forecast|climate|time)\s+(?:in|at|for|of)\s+([a-zA-Z\s]{2,28})/i);
       if (cityMatch && cityMatch[1]) {
         const targetCity = cityMatch[1].replace(/\b(right now|today|tomorrow|please|currently)\b/gi, '').trim();
@@ -1524,7 +1537,6 @@ ${code}
         }
       }
 
-      // 3. Optional URL Reader & Web Search
       let webContext = '';
       const urlMatch = promptText.match(/https?:\/\/[^\s)]+/i);
       if (urlMatch) {
@@ -1732,6 +1744,7 @@ D. [Option D]
       if (target) {
         const prevTop = container.scrollTop;
         target.innerHTML = marked.parse(content);
+        renderMathInContainer(target);
         if (state.isUserScrolledUp) {
           container.scrollTop = prevTop;
           document.getElementById('scroll-bottom-btn')?.classList.remove('hidden');
@@ -1878,8 +1891,21 @@ D. [Option D]
     }
 
     // ==========================================
-    // 9. FILE ATTACHMENTS & UI HELPERS
+    // 9. FILE ATTACHMENTS (IMAGES, PDF, EXCEL, CSV) & UI HELPERS
     // ==========================================
+    async function extractPdfText(arrayBuffer) {
+      if (!window.pdfjsLib) return '';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let p = 1; p <= Math.min(pdf.numPages, 25); p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        fullText += `\n--- Page ${p} ---\n` + content.items.map(i => i.str).join(' ');
+      }
+      return fullText;
+    }
+
     function handleFileSelect(e) {
       const files = Array.from(e.target.files || []);
       files.forEach(file => {
@@ -1890,6 +1916,13 @@ D. [Option D]
             renderAttachmentPreview();
           };
           reader.readAsDataURL(file);
+        } else if (/\.pdf$/i.test(file.name)) {
+          reader.onload = async (ev) => {
+            const extracted = await extractPdfText(ev.target.result);
+            state.attachments.push({ type: 'text', name: file.name, content: extracted || '[Empty or scanned PDF]' });
+            renderAttachmentPreview();
+          };
+          reader.readAsArrayBuffer(file);
         } else if (/\.(xlsx|xls)$/i.test(file.name) && window.XLSX) {
           reader.onload = (ev) => {
             const wb = XLSX.read(ev.target.result, { type: 'array' });
@@ -2115,3 +2148,75 @@ D. [Option D]
     }
 
     function syncSettingsUI() {
+      document.getElementById('provider-select').value = state.settings.provider;
+      document.getElementById('endpoint-input').value = state.settings.endpoint;
+      document.getElementById('apikey-input').value = state.settings.apiKey;
+      document.getElementById('custom-model-input').value = state.settings.customModel || '';
+      document.getElementById('model-select').value = state.settings.model;
+
+      const pill = document.getElementById('provider-pill');
+      if (state.settings.provider === 'proxy' || !state.settings.apiKey) {
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span class="hidden sm:inline">Proxy</span>`;
+      } else {
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span class="hidden sm:inline">Custom Key</span>`;
+      }
+    }
+
+    function onProviderSelectChange() {
+      const p = document.getElementById('provider-select').value;
+      const ep = document.getElementById('endpoint-input');
+      if (p === 'proxy') ep.value = DEFAULT_PROXY_URL;
+      if (p === 'openrouter') ep.value = 'https://openrouter.ai/api/v1/chat/completions';
+      if (p === 'gemini') ep.value = 'https://generativelanguage.googleapis.com/v1beta';
+    }
+
+    function onModelChange() {
+      state.settings.model = document.getElementById('model-select').value;
+      if (state.settings.model === 'custom') openModal('settings-modal');
+      localStorage.setItem('asta_settings', JSON.stringify(state.settings));
+    }
+
+    function resetToDefaultProxy() {
+      state.settings = {
+        provider: 'proxy',
+        endpoint: DEFAULT_PROXY_URL,
+        apiKey: '',
+        model: DEFAULT_MODEL,
+        customModel: ''
+      };
+      localStorage.setItem('asta_settings', JSON.stringify(state.settings));
+      syncSettingsUI();
+    }
+
+    function saveSettings() {
+      state.settings.provider = document.getElementById('provider-select').value;
+      state.settings.endpoint = document.getElementById('endpoint-input').value.trim() || DEFAULT_PROXY_URL;
+      state.settings.apiKey = document.getElementById('apikey-input').value.trim();
+      state.settings.customModel = document.getElementById('custom-model-input').value.trim();
+      if (state.settings.customModel) state.settings.model = 'custom';
+      localStorage.setItem('asta_settings', JSON.stringify(state.settings));
+      syncSettingsUI();
+      closeModal('settings-modal');
+    }
+
+    function saveMemory() {
+      state.memory.responseDepth = document.getElementById('memory-depth-select').value;
+      state.memory.systemPrompt = document.getElementById('system-prompt-input').value.trim();
+      state.memory.notes = document.getElementById('memory-notes-input').value.trim();
+      localStorage.setItem('asta_memory', JSON.stringify(state.memory));
+      syncResponseDepthUI();
+      updateMemoryBadge();
+      closeModal('memory-modal');
+    }
+
+    function updateMemoryBadge() {
+      const lines = state.memory.notes.split('\n').filter(Boolean).length;
+      document.getElementById('memory-badge').textContent = lines;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+  </script>
+</body>
+</html>
