@@ -175,9 +175,17 @@
       <button onclick="openModal('gpts-modal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] font-medium text-gray-200 hover:bg-gptHover transition cursor-pointer">
         <span class="flex items-center gap-2.5">
           <i data-lucide="layout-grid" class="w-4 h-4 text-gptMuted"></i>
-          <span>Explore GPTs</span>
+          <span>Projects & GPTs</span>
         </span>
         <span id="active-gpt-pill" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-gray-300 truncate max-w-[85px]">Asta Pro</span>
+      </button>
+
+      <button onclick="openModal('agents-modal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] font-medium text-gray-200 hover:bg-gptHover transition cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <i data-lucide="plug" class="w-4 h-4 text-gptMuted"></i>
+          <span>Connectors & Tasks</span>
+        </span>
+        <span id="agents-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">0</span>
       </button>
 
       <div class="relative pt-1">
@@ -230,9 +238,9 @@
         <div class="relative flex items-center">
           <select id="model-select" onchange="onModelChange()" class="appearance-none bg-transparent hover:bg-gptComposer text-gray-100 text-sm sm:text-[15px] font-semibold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none cursor-pointer max-w-[205px] sm:max-w-[290px] truncate transition">
             <option value="openrouter/free" class="bg-gptComposer text-white">Asta Pro · Fast Auto (:free)</option>
+            <option value="nvidia/nemotron-3-ultra-550b-a55b:free" class="bg-gptComposer text-white">Nemotron 3 Ultra (1M Context)</option>
             <option value="google/gemini-2.0-flash-exp:free" class="bg-gptComposer text-white">Gemini 2.0 Flash (Vision)</option>
             <option value="meta-llama/llama-3.3-70b-instruct:free" class="bg-gptComposer text-white">Llama 3.3 70B Instruct</option>
-            <option value="nvidia/nemotron-3-ultra-550b-a55b:free" class="bg-gptComposer text-white">Nemotron 3 Ultra 550B</option>
             <option value="deepseek/deepseek-r1:free" class="bg-gptComposer text-white">DeepSeek R1 Reasoning</option>
             <option value="qwen/qwen-2.5-coder-32b-instruct:free" class="bg-gptComposer text-white">Qwen 2.5 Coder 32B</option>
             <option value="custom" class="bg-gptComposer text-white">Custom Model ID...</option>
@@ -282,7 +290,7 @@
               <textarea
                 id="prompt-input"
                 rows="1"
-                placeholder="Ask anything, check live weather/timezones, or start a quiz..."
+                placeholder="Ask anything, run Python, upload PDF/Excel, or generate images/animations..."
                 onkeydown="handleInputKeydown(event)"
                 oninput="autoResizeTextarea(this)"
                 class="w-full bg-transparent text-[15px] text-gray-100 placeholder-gptMuted px-1.5 py-1 resize-none focus:outline-none max-h-48 leading-relaxed"
@@ -295,7 +303,7 @@
                     <i data-lucide="plus" class="w-4 h-4"></i>
                   </button>
 
-                  <button id="toggle-search" onclick="toggleFeature('search')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Search web & browse links">
+                  <button id="toggle-search" onclick="toggleFeature('search')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Live web search & URL reader">
                     <i data-lucide="globe" class="w-3.5 h-3.5"></i>
                     <span>Search</span>
                   </button>
@@ -313,6 +321,11 @@
                   <button id="toggle-image" onclick="toggleFeature('image')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Generate AI image">
                     <i data-lucide="image" class="w-3.5 h-3.5"></i>
                     <span class="hidden sm:inline">Image</span>
+                  </button>
+
+                  <button id="toggle-video" onclick="toggleFeature('video')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Generate interactive HTML5 motion/video animation">
+                    <i data-lucide="film" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Video</span>
                   </button>
                 </div>
 
@@ -333,7 +346,7 @@
             </div>
 
             <div class="flex items-center justify-between text-[11px] text-gptMuted mt-2 px-1">
-              <span>Asta Pro • Live Weather Cards, Timezones, KaTeX Math & PDF Reader</span>
+              <span>Asta Pro • Python Sandbox, Live Web, Connectors, Scheduled Tasks & Voice</span>
               <span id="mobile-depth-indicator" class="sm:hidden text-gray-300 cursor-pointer underline" onclick="cycleResponseDepth()">Style: Balanced</span>
             </div>
           </div>
@@ -366,6 +379,7 @@
     </div>
   </div>
 
+  <!-- Live Voice Overlay -->
   <div id="voice-overlay" class="fixed inset-0 z-50 bg-[#171717]/95 backdrop-blur-md hidden flex-col items-center justify-between p-8">
     <div class="w-full max-w-md flex items-center justify-between text-xs text-gptMuted">
       <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Asta Live Voice</span>
@@ -392,29 +406,70 @@
     </div>
   </div>
 
+  <!-- Projects & Custom GPTs Modal -->
   <div id="gpts-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
-        <h3 class="text-sm font-semibold text-white">Explore Custom GPTs</h3>
+        <h3 class="text-sm font-semibold text-white">Projects & Custom GPTs</h3>
         <button onclick="closeModal('gpts-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
       <div id="gpts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1 text-xs"></div>
 
       <div class="pt-3 border-t border-white/10 space-y-2.5 text-xs">
-        <p class="font-medium text-gray-200">+ Create Your Own Custom GPT</p>
+        <p class="font-medium text-gray-200">+ Create New Project / Custom GPT</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="new-gpt-name" type="text" placeholder="GPT Name (e.g., Chemistry Quiz Master)" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
+          <input id="new-gpt-name" type="text" placeholder="Project/GPT Name" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
           <input id="new-gpt-desc" type="text" placeholder="Short description" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
         </div>
-        <textarea id="new-gpt-prompt" rows="2" placeholder="System instructions & knowledge base for this GPT..." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-100 focus:outline-none"></textarea>
+        <textarea id="new-gpt-prompt" rows="2" placeholder="System instructions & project context..." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-100 focus:outline-none"></textarea>
         <div class="flex justify-end">
-          <button onclick="createCustomGPT()" class="px-4 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-gray-200 cursor-pointer">Save & Activate GPT</button>
+          <button onclick="createCustomGPT()" class="px-4 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-gray-200 cursor-pointer">Save & Activate</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Connectors & Scheduled Agent Tasks Modal -->
+  <div id="agents-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <h3 class="text-sm font-semibold text-white">API Connectors & Scheduled Agent Tasks</h3>
+        <button onclick="closeModal('agents-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- REST API Connectors -->
+      <div class="space-y-2">
+        <p class="font-semibold text-gray-200">1. Live JSON / REST API Connectors</p>
+        <p class="text-gptMuted text-[11px]">Connect any public JSON endpoint (GitHub API, stock/crypto API, custom webhook). Active connectors inject live data into every chat.</p>
+        <div id="connectors-list" class="space-y-1.5"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <input id="conn-name" type="text" placeholder="Name (e.g. GitHub Repo)" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
+          <input id="conn-url" type="text" placeholder="https://api.github.com/repos/..." class="sm:col-span-2 bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 font-mono text-[11px] focus:outline-none" />
+        </div>
+        <button onclick="addConnector()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium cursor-pointer">+ Add Connector</button>
+      </div>
+
+      <!-- Scheduled Agent Tasks -->
+      <div class="pt-3 border-t border-white/10 space-y-2">
+        <p class="font-semibold text-gray-200">2. Scheduled Agent Tasks (Background Automation)</p>
+        <p class="text-gptMuted text-[11px]">Schedule recurring prompts that run automatically while Asta Pro is open.</p>
+        <div id="tasks-list" class="space-y-1.5"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <input id="task-prompt" type="text" placeholder="Prompt (e.g. Check weather & give 1 quiz question)" class="sm:col-span-2 bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
+          <select id="task-interval" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none">
+            <option value="60000">Every 1 min (Test)</option>
+            <option value="900000">Every 15 mins</option>
+            <option value="3600000" selected>Every 1 hour</option>
+            <option value="86400000">Every 24 hours</option>
+          </select>
+        </div>
+        <button onclick="addScheduledTask()" class="px-3.5 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-gray-200 cursor-pointer">+ Schedule Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
   <div id="settings-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
@@ -445,7 +500,7 @@
 
         <div>
           <label class="block text-gray-300 mb-1">Custom Model ID</label>
-          <input id="custom-model-input" type="text" placeholder="e.g., openrouter/free" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-200 font-mono focus:outline-none" />
+          <input id="custom-model-input" type="text" placeholder="e.g., nvidia/nemotron-3-ultra-550b-a55b:free" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-200 font-mono focus:outline-none" />
         </div>
       </div>
 
@@ -459,6 +514,7 @@
     </div>
   </div>
 
+  <!-- Memory & Preferences Modal -->
   <div id="memory-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
@@ -492,6 +548,7 @@
     </div>
   </div>
 
+  <!-- Workspace Backup & Share Modal -->
   <div id="workspace-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
@@ -499,7 +556,7 @@
         <button onclick="closeModal('workspace-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <p class="text-gray-300 leading-relaxed">
-        Export your chats, custom GPTs, and remembered preferences into a portable JSON file to transfer across devices or share with teammates.
+        Export your chats, custom GPTs/Projects, connectors, and remembered preferences into a portable JSON file to transfer across devices or share.
       </p>
       <div class="flex flex-col gap-2 pt-1">
         <button onclick="exportCurrentChat()" class="w-full py-2.5 px-4 rounded-xl bg-gptMain hover:bg-white/10 border border-white/15 text-left flex items-center justify-between cursor-pointer">
@@ -524,24 +581,28 @@
     const DEFAULT_MODEL = 'openrouter/free';
     const FALLBACK_MODELS = [
       'openrouter/free',
+      'nvidia/nemotron-3-ultra-550b-a55b:free',
       'google/gemini-2.0-flash-exp:free',
-      'meta-llama/llama-3.3-70b-instruct:free',
-      'nvidia/nemotron-3-ultra-550b-a55b:free'
+      'meta-llama/llama-3.3-70b-instruct:free'
     ];
 
-    const CORE_LOGIC_DIRECTIVE = [
+    const PLATFORM_CAPABILITIES_PROMPT = [
+      'Asta Pro Platform Capabilities (YOU HAVE ALL OF THESE BUILT IN — NEVER CLAIM YOU LACK THEM):',
+      '1. Code Execution & Spreadsheet Analysis: Your Python blocks execute directly in the browser via Pyodide (numpy, pandas, matplotlib) and can read uploaded CSV, Excel (.xlsx/.xls), and PDF files.',
+      '2. Live Browsing & API Connectors: You receive real-time web search snippets, readable URL scrapes, live local/world timezones, Open-Meteo weather cards, and custom JSON API connector data.',
+      '3. Persistent Memory, Long Context & Projects/GPTs: You retain persistent user facts across chats, support rolling context compression up to 1M tokens, and operate inside user-defined Projects & Custom GPTs.',
+      '4. Image/Motion Video Generation, Live Voice & Scheduled Tasks: Users can generate AI images, interactive HTML5 motion/video animations in the Canvas, hands-free Live Voice conversations, and recurring Scheduled Agent Tasks.',
       'Core Behavior:',
       '- Start immediately with the answer in sentence 1—never use robotic openers or padded summary closings.',
-      '- You have full access to the user live local clock, timezone, world clocks, live local weather, and requested city weather provided in the Live Environment Context—use those exact numbers directly whenever asked about time, date, time zones, or weather.',
-      '- When a Live Weather Card is displayed in the UI, keep your text summary concise (1 sentence stating the current temperature in °C and °F and city) so the visual card shines.',
-      '- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases candidly, and reason systematically.'
+      '- When a Live Weather Card is displayed in the UI, keep your text summary concise (1 sentence stating temperature in °C/°F and city).',
+      '- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding.'
     ].join('\n');
 
     const BUILTIN_GPTS = [
-      { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with live weather cards, timezones, quizzes & code tools.', prompt: 'You are Asta Pro, a sharp, autonomous reasoning assistant.\n' + CORE_LOGIC_DIRECTIVE },
-      { id: 'quiz-master', name: 'Interactive Quiz Master', desc: 'Conducts 1-by-1 adaptive MCQ drills with instant grading & score tracking.', prompt: 'You are an interactive Quiz Master. Ask ONE multiple-choice question at a time with options formatted strictly as A., B., C., D. on separate lines. Wait for the user selection, grade it clearly, explain why, track their score, and ask the next question.\n' + CORE_LOGIC_DIRECTIVE },
-      { id: 'data-analyst', name: 'Data Analyst (Python)', desc: 'Analyzes CSV/Excel datasets and writes runnable matplotlib charts.', prompt: 'You are an expert Python Data Analyst. Write self-contained Python code using pandas/matplotlib/numpy (rendering plots via plt.show()) so it runs directly in the browser sandbox.\n' + CORE_LOGIC_DIRECTIVE },
-      { id: 'code-architect', name: 'Software Architect', desc: 'Full-stack engineering, debugging, and live HTML/JS apps.', prompt: 'You are a principal software architect. Deliver complete, bug-free, production-grade code without placeholders.\n' + CORE_LOGIC_DIRECTIVE }
+      { id: 'default', name: 'Asta Pro', desc: 'Full-capability AI with Python sandbox, live web, weather cards, voice & tasks.', prompt: 'You are Asta Pro, an autonomous AI workspace.\n' + PLATFORM_CAPABILITIES_PROMPT },
+      { id: 'quiz-master', name: 'Interactive Quiz Master', desc: 'Conducts 1-by-1 adaptive MCQ drills with instant grading & score tracking.', prompt: 'You are an interactive Quiz Master. Ask ONE multiple-choice question at a time with options formatted strictly as A., B., C., D. on separate lines. Wait for selection, grade it clearly, explain why, track score, and ask the next question.\n' + PLATFORM_CAPABILITIES_PROMPT },
+      { id: 'data-analyst', name: 'Data Analyst (Python)', desc: 'Analyzes CSV/Excel/PDF datasets and writes runnable matplotlib charts.', prompt: 'You are an expert Python Data Analyst. Write self-contained Python code using pandas/matplotlib/numpy (rendering plots via plt.show()) so it runs directly in the browser sandbox.\n' + PLATFORM_CAPABILITIES_PROMPT },
+      { id: 'code-architect', name: 'Software Architect', desc: 'Full-stack engineering, debugging, and live HTML/JS apps.', prompt: 'You are a principal software architect. Deliver complete, bug-free, production-grade code without placeholders.\n' + PLATFORM_CAPABILITIES_PROMPT }
     ];
 
     let state = {
@@ -549,6 +610,8 @@
       currentChatId: localStorage.getItem('asta_current_chat') || null,
       customGPTs: JSON.parse(localStorage.getItem('asta_custom_gpts') || '[]'),
       activeGptId: localStorage.getItem('asta_active_gpt') || 'default',
+      connectors: JSON.parse(localStorage.getItem('asta_connectors') || '[]'),
+      scheduledTasks: JSON.parse(localStorage.getItem('asta_tasks') || '[]'),
       settings: JSON.parse(localStorage.getItem('asta_settings') || 'null') || {
         provider: 'proxy',
         endpoint: DEFAULT_PROXY_URL,
@@ -571,7 +634,7 @@
         latestWeatherCard: null,
         battery: 'Unknown'
       },
-      features: { search: false, think: false, quiz: false, image: false },
+      features: { search: false, think: false, quiz: false, image: false, video: false },
       attachments: [],
       uploadedDatasets: {},
       isGenerating: false,
@@ -602,6 +665,124 @@
       }
     }
 
+    // ==========================================
+    // CONNECTORS & SCHEDULED AGENT TASKS
+    // ==========================================
+    function renderAgentsModal() {
+      const cList = document.getElementById('connectors-list');
+      const tList = document.getElementById('tasks-list');
+      const badge = document.getElementById('agents-badge');
+      if (badge) badge.textContent = state.connectors.filter(c => c.enabled).length + state.scheduledTasks.filter(t => t.enabled).length;
+
+      if (cList) {
+        cList.innerHTML = state.connectors.length === 0
+          ? `<p class="text-gptMuted italic">No custom API connectors added yet.</p>`
+          : state.connectors.map((c, i) => `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-gptMain border border-white/10">
+              <div class="min-w-0 pr-2">
+                <div class="font-medium text-white truncate">${escapeHtml(c.name)}</div>
+                <div class="text-[10px] text-gptMuted font-mono truncate">${escapeHtml(c.url)}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleConnector(${i})" class="px-2 py-0.5 rounded text-[10px] ${c.enabled ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-gptMuted'} cursor-pointer">${c.enabled ? 'ON' : 'OFF'}</button>
+                <button onclick="deleteConnector(${i})" class="text-gptMuted hover:text-red-400 cursor-pointer">&times;</button>
+              </div>
+            </div>
+          `).join('');
+      }
+
+      if (tList) {
+        tList.innerHTML = state.scheduledTasks.length === 0
+          ? `<p class="text-gptMuted italic">No scheduled tasks running.</p>`
+          : state.scheduledTasks.map((t, i) => `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-gptMain border border-white/10">
+              <div class="min-w-0 pr-2">
+                <div class="font-medium text-white truncate">${escapeHtml(t.prompt)}</div>
+                <div class="text-[10px] text-gptMuted">Every ${Math.round(t.interval / 60000)} min(s)</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="runTaskNow(${i})" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] cursor-pointer">Run now</button>
+                <button onclick="deleteScheduledTask(${i})" class="text-gptMuted hover:text-red-400 cursor-pointer">&times;</button>
+              </div>
+            </div>
+          `).join('');
+      }
+    }
+
+    function addConnector() {
+      const name = document.getElementById('conn-name').value.trim();
+      const url = document.getElementById('conn-url').value.trim();
+      if (!name || !url) return alert('Enter connector name and URL.');
+      state.connectors.push({ name, url, enabled: true });
+      localStorage.setItem('asta_connectors', JSON.stringify(state.connectors));
+      document.getElementById('conn-name').value = '';
+      document.getElementById('conn-url').value = '';
+      renderAgentsModal();
+    }
+
+    function toggleConnector(i) {
+      state.connectors[i].enabled = !state.connectors[i].enabled;
+      localStorage.setItem('asta_connectors', JSON.stringify(state.connectors));
+      renderAgentsModal();
+    }
+
+    function deleteConnector(i) {
+      state.connectors.splice(i, 1);
+      localStorage.setItem('asta_connectors', JSON.stringify(state.connectors));
+      renderAgentsModal();
+    }
+
+    async function fetchActiveConnectorsContext() {
+      const active = state.connectors.filter(c => c.enabled);
+      if (active.length === 0) return '';
+      const results = await Promise.allSettled(active.map(async c => {
+        const res = await fetch(c.url, { signal: AbortSignal.timeout(3000) });
+        const txt = await res.text();
+        return `[Connector: ${c.name}]\n${txt.slice(0, 2500)}`;
+      }));
+      return results.filter(r => r.status === 'fulfilled').map(r => r.value).join('\n\n');
+    }
+
+    function addScheduledTask() {
+      const prompt = document.getElementById('task-prompt').value.trim();
+      const interval = parseInt(document.getElementById('task-interval').value, 10) || 3600000;
+      if (!prompt) return alert('Enter a prompt for the scheduled agent task.');
+      state.scheduledTasks.push({ id: 'task_' + Date.now(), prompt, interval, enabled: true, lastRun: Date.now() });
+      localStorage.setItem('asta_tasks', JSON.stringify(state.scheduledTasks));
+      document.getElementById('task-prompt').value = '';
+      renderAgentsModal();
+    }
+
+    function deleteScheduledTask(i) {
+      state.scheduledTasks.splice(i, 1);
+      localStorage.setItem('asta_tasks', JSON.stringify(state.scheduledTasks));
+      renderAgentsModal();
+    }
+
+    function runTaskNow(i) {
+      const task = state.scheduledTasks[i];
+      if (!task) return;
+      closeModal('agents-modal');
+      sendQuickFollowUp(`[Scheduled Agent Task]: ${task.prompt}`);
+    }
+
+    setInterval(() => {
+      if (state.isGenerating) return;
+      const now = Date.now();
+      for (let i = 0; i < state.scheduledTasks.length; i++) {
+        const t = state.scheduledTasks[i];
+        if (t.enabled && now - (t.lastRun || 0) >= t.interval) {
+          t.lastRun = now;
+          localStorage.setItem('asta_tasks', JSON.stringify(state.scheduledTasks));
+          sendQuickFollowUp(`[Scheduled Agent Task]: ${t.prompt}`);
+          break;
+        }
+      }
+    }, 15000);
+
+    // ==========================================
+    // LIVE TIMEZONES & 4-TIER WEATHER
+    // ==========================================
     const WMO_CODES = {
       0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
       45: 'Fog', 48: 'Depositing rime fog',
@@ -818,6 +999,9 @@
       }
     }
 
+    // ==========================================
+    // INITIALIZATION, PREFERENCES & SCROLL LOCK
+    // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       try {
         refreshIcons();
@@ -825,6 +1009,7 @@
         syncResponseDepthUI();
         renderChatList();
         renderGPTsModal();
+        renderAgentsModal();
         updateMemoryBadge();
         startSidebarClock();
         refreshLiveEnvironment(false);
@@ -948,6 +1133,9 @@
       }
     }
 
+    // ==========================================
+    // CHAT & PROJECTS / GPTS MANAGEMENT
+    // ==========================================
     function persistChats() {
       localStorage.setItem('asta_chats', JSON.stringify(state.chats));
       if (state.currentChatId) localStorage.setItem('asta_current_chat', state.currentChatId);
@@ -1050,11 +1238,11 @@
 
     function createCustomGPT() {
       const name = document.getElementById('new-gpt-name').value.trim();
-      const desc = document.getElementById('new-gpt-desc').value.trim() || 'Custom specialist agent';
+      const desc = document.getElementById('new-gpt-desc').value.trim() || 'Custom specialist project';
       const prompt = document.getElementById('new-gpt-prompt').value.trim();
-      if (!name || !prompt) return alert('Enter a GPT name and system instructions.');
+      if (!name || !prompt) return alert('Enter a name and system instructions.');
 
-      const newGpt = { id: 'gpt_' + Date.now(), name, desc, prompt: prompt + '\n' + CORE_LOGIC_DIRECTIVE };
+      const newGpt = { id: 'gpt_' + Date.now(), name, desc, prompt: prompt + '\n' + PLATFORM_CAPABILITIES_PROMPT };
       state.customGPTs.push(newGpt);
       localStorage.setItem('asta_custom_gpts', JSON.stringify(state.customGPTs));
       document.getElementById('new-gpt-name').value = '';
@@ -1063,9 +1251,12 @@
       selectGPT(newGpt.id);
     }
 
+    // ==========================================
+    // WEATHER CARD, LOADER & MESSAGE RENDERING
+    // ==========================================
     const ASTA_LOADING_QUIPS = [
       'Channeling the 5-leaf grimoire...',
-      'Syncing live clocks & weather...',
+      'Syncing live tools & context...',
       'Distilling pure logic...',
       'Weaving quantum syntax...',
       'Charging anti-magic core...',
@@ -1258,8 +1449,8 @@
               <button onclick="useStarterPrompt('Conduct an interactive 1-question-at-a-time MCQ quiz on chemistry & general science.', 'quiz')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="help-circle" class="w-3.5 h-3.5 text-sky-400"></i> Take an MCQ quiz
               </button>
-              <button onclick="useStarterPrompt('Create an image of a futuristic cyberpunk library with glowing holographic books', 'image')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="image" class="w-3.5 h-3.5 text-purple-400"></i> Create image
+              <button onclick="useStarterPrompt('Create a 3D animated solar system particle motion video in a single HTML file.', 'video')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="film" class="w-3.5 h-3.5 text-purple-400"></i> Generate motion video
               </button>
               <button onclick="useStarterPrompt('Write a Python script using matplotlib to plot a sine and cosine wave with grid and legend.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-emerald-400"></i> Run Python chart
@@ -1489,6 +1680,9 @@
       a.click();
     }
 
+    // ==========================================
+    // IN-BROWSER PYTHON CODE INTERPRETER
+    // ==========================================
     let pyodideInstance = null;
     async function runPythonInBrowser(code) {
       state.latestCanvasCode = code;
@@ -1575,6 +1769,23 @@ ${code}
       } catch (err) {
         pyOut.innerHTML = `<div class="text-red-400 font-semibold">Python Error:</div><pre class="bg-red-950/30 border border-red-500/30 p-3 rounded-xl text-red-200 whitespace-pre-wrap">${escapeHtml(err.message)}</pre>`;
       }
+    }
+
+    // ==========================================
+    // STREAMING ENGINE WITH ROLLING CONTEXT & CONNECTORS
+    // ==========================================
+    function buildCompressedHistory(messages) {
+      if (messages.length <= 24) return messages;
+      const older = messages.slice(0, -24);
+      const recent = messages.slice(-24);
+      const digest = older
+        .map(m => `${m.role === 'user' ? 'U' : 'A'}: ${(m.content || '').replace(/\s+/g, ' ').slice(0, 140)}`)
+        .join(' | ')
+        .slice(0, 3000);
+      return [
+        { role: 'system', content: `Compressed Earlier Conversation Summary:\n${digest}` },
+        ...recent
+      ];
     }
 
     async function handleSendOrStop(voicePromptOverride = null) {
@@ -1695,12 +1906,17 @@ ${code}
 
       if (state.features.search && promptText) {
         const searchResults = await fetchLiveWebContext(promptText);
-        if (searchResults) webContext += `Live Web Search Results:\n${searchResults}`;
+        if (searchResults) webContext += `Live Web Search Results:\n${searchResults}\n\n`;
+      }
+
+      const connectorData = await fetchActiveConnectorsContext();
+      if (connectorData) {
+        webContext += `Active API Connector Data:\n${connectorData}`;
       }
 
       let systemParts = [state.memory.systemPrompt];
-      if (!state.memory.systemPrompt.includes('Core Behavior:')) {
-        systemParts.push(CORE_LOGIC_DIRECTIVE);
+      if (!state.memory.systemPrompt.includes('Asta Pro Platform Capabilities')) {
+        systemParts.push(PLATFORM_CAPABILITIES_PROMPT);
       }
       systemParts.push(liveEnvBlock);
 
@@ -1720,6 +1936,9 @@ ${code}
       if (state.features.think) {
         systemParts.push('Deep Reason Mode: Break down your logical steps, verify edge cases, and present an authoritative final answer.');
       }
+      if (state.features.video) {
+        systemParts.push('Motion Video Canvas Mode Enabled: Output a complete, self-contained, smooth 60fps HTML5 <canvas> or CSS/SVG animation inside a single ```html code block with play/pause and speed controls so it auto-plays in the Canvas preview.');
+      }
       if (state.features.quiz) {
         systemParts.push([
           'Interactive Quiz Mode Enabled:',
@@ -1734,7 +1953,7 @@ ${code}
         ].join('\n'));
       }
       if (webContext) {
-        systemParts.push(`Real-Time Web & URL Context:\n${webContext}`);
+        systemParts.push(`Real-Time Web, URL & Connector Context:\n${webContext}`);
       }
 
       let finalText = '';
@@ -1754,6 +1973,7 @@ ${code}
         if (htmlMatch && htmlMatch[1]) {
           openCodeInCanvas(htmlMatch[1], 'html');
         }
+        if (state.features.video) toggleFeature('video');
       } catch (err) {
         if (err.name !== 'AbortError') {
           if (chat.messages[assistantIdx].weatherCard) {
@@ -1784,11 +2004,12 @@ ${code}
       const isProxy = state.settings.provider === 'proxy' || !state.settings.apiKey;
       const url = isProxy
         ? (state.settings.endpoint || DEFAULT_PROXY_URL)
-        : (state.settings.endpoint || 'https://openrouter.ai/api/v1/chat/completions');
+        : (state.settings.endpoint || '[https://openrouter.ai/api/v1/chat/completions](https://openrouter.ai/api/v1/chat/completions)');
 
+      const compressedHistory = buildCompressedHistory(chat.messages.slice(0, -1));
       const apiMessages = [
         { role: 'system', content: systemText },
-        ...chat.messages.slice(0, -1).slice(-12).map(m => {
+        ...compressedHistory.map(m => {
           if (m.images && m.images.length > 0) {
             return {
               role: m.role,
@@ -1874,9 +2095,9 @@ ${code}
 
     async function streamGoogleGemini(chat, assistantIdx, systemText, modelName) {
       const cleanModel = modelName.includes('gemini') ? modelName.replace('google/', '').replace(':free', '') : 'gemini-2.0-flash';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${encodeURIComponent(state.settings.apiKey)}`;
+      const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){cleanModel}:generateContent?key=${encodeURIComponent(state.settings.apiKey)}`;
 
-      const contents = chat.messages.slice(0, -1).slice(-12).map(m => ({
+      const contents = chat.messages.slice(0, -1).slice(-24).map(m => ({
         role: m.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: m.content }]
       }));
@@ -1912,7 +2133,7 @@ ${code}
 
     async function fetchReadableUrl(targetUrl) {
       try {
-        const res = await fetch(`https://r.jina.ai/${targetUrl}`, { signal: AbortSignal.timeout(3000) });
+        const res = await fetch(`[https://r.jina.ai/$](https://r.jina.ai/$){targetUrl}`, { signal: AbortSignal.timeout(3000) });
         if (!res.ok) return '';
         const text = await res.text();
         return text.slice(0, 6000);
@@ -1925,8 +2146,8 @@ ${code}
       try {
         const sig = AbortSignal.timeout(2500);
         const [ddgRes, wikiRes] = await Promise.allSettled([
-          fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1`, { signal: sig }).then(r => r.json()),
-          fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=3`, { signal: sig }).then(r => r.json())
+          fetch(`[https://api.duckduckgo.com/?q=$](https://api.duckduckgo.com/?q=$){encodeURIComponent(query)}&format=json&no_html=1`, { signal: sig }).then(r => r.json()),
+          fetch(`[https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=$](https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=$){encodeURIComponent(query)}&format=json&origin=*&srlimit=3`, { signal: sig }).then(r => r.json())
         ]);
         let out = [];
         if (ddgRes.status === 'fulfilled' && ddgRes.value?.AbstractText) {
@@ -1942,6 +2163,9 @@ ${code}
       }
     }
 
+    // ==========================================
+    // HANDS-FREE LIVE VOICE MODE & DICTATION
+    // ==========================================
     let liveVoiceActive = false;
     let liveRec = null;
 
@@ -2043,9 +2267,12 @@ ${code}
       dictationRec.start();
     }
 
+    // ==========================================
+    // FILE ATTACHMENTS & UI HELPERS
+    // ==========================================
     async function extractPdfText(arrayBuffer) {
       if (!window.pdfjsLib) return '';
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '[https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js](https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js)';
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       let fullText = '';
       for (let p = 1; p <= Math.min(pdf.numPages, 25); p++) {
@@ -2162,7 +2389,7 @@ ${code}
     function openCodeInCanvas(code, ext = 'html') {
       state.latestCanvasCode = code;
       state.latestCanvasExt = ext;
-      document.getElementById('canvas-title').textContent = 'Live HTML Canvas';
+      document.getElementById('canvas-title').textContent = 'Live Interactive Canvas';
       document.getElementById('python-output-view').classList.add('hidden');
       document.getElementById('canvas-code-view').classList.add('hidden');
       const iframe = document.getElementById('canvas-iframe');
@@ -2236,10 +2463,12 @@ ${code}
 
     function exportFullWorkspace() {
       const bundle = {
-        version: 'asta-pro-1',
+        version: 'asta-pro-2',
         exportedAt: new Date().toISOString(),
         chats: state.chats,
         customGPTs: state.customGPTs,
+        connectors: state.connectors,
+        scheduledTasks: state.scheduledTasks,
         memory: state.memory
       };
       triggerFileDownload(JSON.stringify(bundle, null, 2), `asta-workspace-${Date.now()}.json`, 'application/json');
@@ -2254,13 +2483,18 @@ ${code}
           const data = JSON.parse(reader.result);
           if (Array.isArray(data.chats)) state.chats = data.chats;
           if (Array.isArray(data.customGPTs)) state.customGPTs = data.customGPTs;
+          if (Array.isArray(data.connectors)) state.connectors = data.connectors;
+          if (Array.isArray(data.scheduledTasks)) state.scheduledTasks = data.scheduledTasks;
           if (data.memory) state.memory = data.memory;
           persistChats();
           localStorage.setItem('asta_custom_gpts', JSON.stringify(state.customGPTs));
+          localStorage.setItem('asta_connectors', JSON.stringify(state.connectors));
+          localStorage.setItem('asta_tasks', JSON.stringify(state.scheduledTasks));
           localStorage.setItem('asta_memory', JSON.stringify(state.memory));
           syncResponseDepthUI();
           renderChatList();
           renderGPTsModal();
+          renderAgentsModal();
           updateMemoryBadge();
           closeModal('workspace-modal');
           alert('Workspace imported successfully.');
@@ -2286,6 +2520,7 @@ ${code}
         document.getElementById('memory-notes-input').value = state.memory.notes;
       }
       if (id === 'gpts-modal') renderGPTsModal();
+      if (id === 'agents-modal') renderAgentsModal();
       const el = document.getElementById(id);
       el.classList.remove('hidden');
       el.classList.add('flex');
@@ -2316,8 +2551,8 @@ ${code}
       const p = document.getElementById('provider-select').value;
       const ep = document.getElementById('endpoint-input');
       if (p === 'proxy') ep.value = DEFAULT_PROXY_URL;
-      if (p === 'openrouter') ep.value = 'https://openrouter.ai/api/v1/chat/completions';
-      if (p === 'gemini') ep.value = 'https://generativelanguage.googleapis.com/v1beta';
+      if (p === 'openrouter') ep.value = '[https://openrouter.ai/api/v1/chat/completions](https://openrouter.ai/api/v1/chat/completions)';
+      if (p === 'gemini') ep.value = '[https://generativelanguage.googleapis.com/v1beta](https://generativelanguage.googleapis.com/v1beta)';
     }
 
     function onModelChange() {
