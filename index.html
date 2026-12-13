@@ -130,7 +130,6 @@
       animation: orb-breathe 2.4s ease-in-out infinite;
     }
 
-    /* Interactive Grimoire Loading Animation */
     @keyframes spin-slow {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
@@ -143,12 +142,8 @@
       0% { transform: translate(0, 0) scale(1); opacity: 1; }
       100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
     }
-    .asta-orbit-outer {
-      animation: spin-slow 3s linear infinite;
-    }
-    .asta-orbit-inner {
-      animation: spin-reverse 2s linear infinite;
-    }
+    .asta-orbit-outer { animation: spin-slow 3s linear infinite; }
+    .asta-orbit-inner { animation: spin-reverse 2s linear infinite; }
     .asta-spark {
       position: absolute;
       width: 6px;
@@ -200,6 +195,20 @@
       <span class="text-[11px] font-medium text-gptMuted px-2">Chats</span>
     </div>
     <div id="chat-list" class="flex-1 overflow-y-auto px-2 space-y-0.5"></div>
+
+    <!-- Live Environment & Weather Mini-Card -->
+    <div class="mx-2.5 mb-2 p-2.5 rounded-xl bg-gptComposer/60 border border-white/10 text-[11px] space-y-1">
+      <div class="flex items-center justify-between text-gray-200 font-medium">
+        <span id="live-clock-display">--:--:--</span>
+        <span id="live-tz-display" class="text-[10px] text-gptMuted">UTC</span>
+      </div>
+      <div class="flex items-center justify-between text-gptMuted">
+        <span id="live-weather-display" class="truncate">Fetching local weather...</span>
+        <button onclick="refreshLiveEnvironment(true)" class="hover:text-white ml-1 shrink-0 cursor-pointer" title="Refresh location & weather">
+          <i data-lucide="locate-fixed" class="w-3 h-3"></i>
+        </button>
+      </div>
+    </div>
 
     <!-- Bottom Sidebar Controls -->
     <div class="p-2 border-t border-white/10 space-y-0.5 text-xs">
@@ -288,7 +297,7 @@
               <textarea
                 id="prompt-input"
                 rows="1"
-                placeholder="Ask anything, paste a URL, or start an interactive quiz..."
+                placeholder="Ask anything, check weather/timezones, or start a quiz..."
                 onkeydown="handleInputKeydown(event)"
                 oninput="autoResizeTextarea(this)"
                 class="w-full bg-transparent text-[15px] text-gray-100 placeholder-gptMuted px-1.5 py-1 resize-none focus:outline-none max-h-48 leading-relaxed"
@@ -339,7 +348,7 @@
             </div>
 
             <div class="flex items-center justify-between text-[11px] text-gptMuted mt-2 px-1">
-              <span>Asta Pro • Remembers your preferred style & memory across chats</span>
+              <span>Asta Pro • Live Timezones, Weather & Memory Active</span>
               <span id="mobile-depth-indicator" class="sm:hidden text-gray-300 cursor-pointer underline" onclick="cycleResponseDepth()">Style: Balanced</span>
             </div>
           </div>
@@ -479,7 +488,7 @@
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block text-gray-300 mb-1">Default Answer Length Preference (Saved automatically)</label>
+          <label class="block text-gray-300 mb-1">Default Answer Length Preference</label>
           <select id="memory-depth-select" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none">
             <option value="short">Short & Crisp (Concise bullets & direct conclusions)</option>
             <option value="balanced">Balanced (Clear, proportional detail)</option>
@@ -492,7 +501,7 @@
         </div>
         <div>
           <label class="block text-gray-300 mb-1">Remembered Facts & Preferences (Persists across all chats)</label>
-          <textarea id="memory-notes-input" rows="4" placeholder="Asta automatically learns your preferences here, or you can add facts (e.g., I prefer Python, quiz me with tricky questions)..." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-200 focus:outline-none"></textarea>
+          <textarea id="memory-notes-input" rows="4" placeholder="Asta automatically learns your preferences here, or you can add facts..." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-200 focus:outline-none"></textarea>
         </div>
       </div>
 
@@ -546,11 +555,11 @@
 
     const CORE_LOGIC_DIRECTIVE = `Core Behavior:
 - Start immediately with the answer in sentence 1—never use robotic openers or padded summary closings.
-- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases candidly, and reason systematically.
-- Honor the user's saved response depth preference and remembered facts seamlessly.`;
+- You have full access to the user's live local clock, timezone, world clocks, live local weather, and requested city weather provided in the Live Environment Context—use those exact numbers directly whenever asked about time, date, time zones, or weather.
+- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases candidly, and reason systematically.`;
 
     const BUILTIN_GPTS = [
-      { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with interactive quizzes, search & code tools.', prompt: `You are Asta Pro, a sharp, autonomous reasoning assistant.\n${CORE_LOGIC_DIRECTIVE}` },
+      { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with live time, weather, quizzes & code tools.', prompt: `You are Asta Pro, a sharp, autonomous reasoning assistant.\n${CORE_LOGIC_DIRECTIVE}` },
       { id: 'quiz-master', name: 'Interactive Quiz Master', desc: 'Conducts 1-by-1 adaptive MCQ drills with instant grading & score tracking.', prompt: `You are an interactive Quiz Master. Ask ONE multiple-choice question at a time with options formatted strictly as A., B., C., D. on separate lines. Wait for the user's selection, grade it clearly, explain why, track their score, and ask the next question.\n${CORE_LOGIC_DIRECTIVE}` },
       { id: 'data-analyst', name: 'Data Analyst (Python)', desc: 'Analyzes CSV/Excel datasets and writes runnable matplotlib charts.', prompt: `You are an expert Python Data Analyst. Write self-contained Python code using pandas/matplotlib/numpy (rendering plots via plt.show()) so it runs directly in the browser sandbox.\n${CORE_LOGIC_DIRECTIVE}` },
       { id: 'code-architect', name: 'Software Architect', desc: 'Full-stack engineering, debugging, and live HTML/JS apps.', prompt: `You are a principal software architect. Deliver complete, bug-free, production-grade code without placeholders.\n${CORE_LOGIC_DIRECTIVE}` }
@@ -572,6 +581,15 @@
         systemPrompt: BUILTIN_GPTS[0].prompt,
         notes: '',
         responseDepth: 'balanced'
+      },
+      env: {
+        city: '',
+        region: '',
+        country: '',
+        lat: null,
+        lon: null,
+        weatherSummary: 'Unavailable',
+        battery: 'Unknown'
       },
       features: { search: false, think: false, quiz: false, image: false },
       attachments: [],
@@ -597,7 +615,151 @@
     });
 
     // ==========================================
-    // 2. INITIALIZATION, PREFERENCES & SCROLL LOCK
+    // 2. LIVE TIMEZONES, WEATHER & DEVICE CONTEXT
+    // ==========================================
+    const WMO_CODES = {
+      0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+      45: 'Fog', 48: 'Depositing rime fog',
+      51: 'Light drizzle', 53: 'Moderate drizzle', 55: 'Dense drizzle',
+      61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain',
+      71: 'Slight snow', 73: 'Moderate snow', 75: 'Heavy snow',
+      80: 'Slight rain showers', 81: 'Moderate rain showers', 82: 'Violent rain showers',
+      95: 'Thunderstorm', 96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail'
+    };
+
+    function getLiveTimeSnapshot() {
+      const now = new Date();
+      const localTZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
+      const localFull = new Intl.DateTimeFormat('en-US', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true,
+        timeZoneName: 'short'
+      }).format(now);
+
+      const worldZones = [
+        { label: 'UTC', tz: 'UTC' },
+        { label: 'India (IST)', tz: 'Asia/Kolkata' },
+        { label: 'New York (ET)', tz: 'America/New_York' },
+        { label: 'London (UK)', tz: 'Europe/London' },
+        { label: 'Tokyo (JST)', tz: 'Asia/Tokyo' }
+      ];
+
+      const worldClocks = worldZones.map(z => {
+        try {
+          const t = new Intl.DateTimeFormat('en-US', {
+            weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: true, timeZone: z.tz
+          }).format(now);
+          return `${z.label}: ${t}`;
+        } catch (_) {
+          return '';
+        }
+      }).filter(Boolean).join(' | ');
+
+      return { localTZ, localFull, worldClocks };
+    }
+
+    function startSidebarClock() {
+      const update = () => {
+        const now = new Date();
+        const clockEl = document.getElementById('live-clock-display');
+        const tzEl = document.getElementById('live-tz-display');
+        if (clockEl) {
+          clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        if (tzEl) {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          tzEl.textContent = tz.split('/').pop().replace(/_/g, ' ');
+        }
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    async function fetchWeatherByCoords(lat, lon, label = '') {
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+        const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const cur = data.current;
+        const daily = data.daily;
+        const cond = WMO_CODES[cur.weather_code] || `Code ${cur.weather_code}`;
+        const minMax = daily ? ` (High ${daily.temperature_2m_max[0]}°C / Low ${daily.temperature_2m_min[0]}°C)` : '';
+        return `${label ? label + ': ' : ''}${cur.temperature_2m}°C (Feels like ${cur.apparent_temperature}°C), ${cond}, Humidity ${cur.relative_humidity_2m}%, Wind ${cur.wind_speed_10m} km/h${minMax} [Timezone: ${data.timezone}]`;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function fetchWeatherForCity(cityName) {
+      try {
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`, { signal: AbortSignal.timeout(3500) });
+        if (!geoRes.ok) return null;
+        const geo = await geoRes.json();
+        const place = geo.results?.[0];
+        if (!place) return null;
+        const label = `${place.name}${place.admin1 ? ', ' + place.admin1 : ''}, ${place.country}`;
+        const weather = await fetchWeatherByCoords(place.latitude, place.longitude, label);
+        const localTime = new Intl.DateTimeFormat('en-US', {
+          weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: true, timeZone: place.timezone
+        }).format(new Date());
+        return weather ? `${weather} | Local time in ${place.name}: ${localTime}` : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function refreshLiveEnvironment(askGeoPermission = false) {
+      const wEl = document.getElementById('live-weather-display');
+
+      // 1. Device Battery Status
+      if (navigator.getBattery) {
+        try {
+          const bat = await navigator.getBattery();
+          state.env.battery = `${Math.round(bat.level * 100)}% (${bat.charging ? 'Charging' : 'On Battery'})`;
+        } catch (_) {}
+      }
+
+      // 2. Try Browser GPS if requested or already granted, else IP geolocation fallback
+      const resolveViaIP = async () => {
+        try {
+          const ipRes = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
+          if (ipRes.ok) {
+            const ip = await ipRes.json();
+            state.env.city = ip.city || '';
+            state.env.region = ip.region || '';
+            state.env.country = ip.country_name || '';
+            state.env.lat = ip.latitude;
+            state.env.lon = ip.longitude;
+            const locLabel = [ip.city, ip.region, ip.country_name].filter(Boolean).join(', ');
+            const summary = await fetchWeatherByCoords(ip.latitude, ip.longitude, locLabel);
+            if (summary) {
+              state.env.weatherSummary = summary;
+              if (wEl) wEl.textContent = `${ip.city || 'Local'}: ${summary.split(': ')[1]?.split(',')[0] || ''} · ${summary.split(', ')[1] || ''}`;
+            }
+          }
+        } catch (_) {
+          if (wEl) wEl.textContent = 'Weather offline';
+        }
+      };
+
+      if (askGeoPermission && navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          state.env.lat = pos.coords.latitude;
+          state.env.lon = pos.coords.longitude;
+          const summary = await fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, 'Exact GPS Location');
+          if (summary) {
+            state.env.weatherSummary = summary;
+            if (wEl) wEl.textContent = summary.replace('Exact GPS Location: ', '').split(',')[0] + ' · GPS';
+          }
+        }, resolveViaIP, { timeout: 5000 });
+      } else {
+        await resolveViaIP();
+      }
+    }
+
+    // ==========================================
+    // 3. INITIALIZATION, PREFERENCES & SCROLL LOCK
     // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
@@ -606,6 +768,8 @@
       renderChatList();
       renderGPTsModal();
       updateMemoryBadge();
+      startSidebarClock();
+      refreshLiveEnvironment(false);
 
       if (state.currentChatId && state.chats.some(c => c.id === state.currentChatId)) {
         loadChat(state.currentChatId);
@@ -614,7 +778,7 @@
       }
     });
 
-    function setResponseDepth(depth, silent = false) {
+    function setResponseDepth(depth) {
       state.memory.responseDepth = depth;
       localStorage.setItem('asta_memory', JSON.stringify(state.memory));
       syncResponseDepthUI();
@@ -648,14 +812,12 @@
       const lower = userText.toLowerCase();
       let updated = false;
 
-      // Detect explicit length preferences
       if (/\b(always give short|keep answers short|prefer short|short answers only|be brief)\b/.test(lower)) {
         setResponseDepth('short');
       } else if (/\b(always give long|detailed answers|in-depth explanations|long and detailed)\b/.test(lower)) {
         setResponseDepth('detailed');
       }
 
-      // Detect explicit "remember that..." or "my preference is..." statements
       const memMatch = userText.match(/(?:remember that|remember my|my preference is|i prefer|call me)\s+([^\.\n!?]+)/i);
       if (memMatch && memMatch[1]) {
         const fact = memMatch[1].trim();
@@ -726,7 +888,7 @@
     }
 
     // ==========================================
-    // 3. CHAT & CUSTOM GPTS MANAGEMENT
+    // 4. CHAT & CUSTOM GPTS MANAGEMENT
     // ==========================================
     function persistChats() {
       localStorage.setItem('asta_chats', JSON.stringify(state.chats));
@@ -844,11 +1006,11 @@
     }
 
     // ==========================================
-    // 4. INTERACTIVE GRIMOIRE LOADER, QUIZ CARDS & MESSAGES
+    // 5. INTERACTIVE GRIMOIRE LOADER, QUIZ CARDS & MESSAGES
     // ==========================================
     const ASTA_LOADING_QUIPS = [
       'Channeling the 5-leaf grimoire...',
-      'Connecting neural constellations...',
+      'Syncing live clocks & weather...',
       'Distilling pure logic...',
       'Weaving quantum syntax...',
       'Charging anti-magic core...',
@@ -942,6 +1104,9 @@
             </h1>
             <p class="text-xs text-gptMuted mb-6">Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span> • Style: <span class="text-gray-300 font-medium capitalize">${state.memory.responseDepth}</span></p>
             <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
+              <button onclick="useStarterPrompt('What is my current local time, today\\'s date, and the current weather here?')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="cloud-sun" class="w-3.5 h-3.5 text-amber-400"></i> Time & Weather
+              </button>
               <button onclick="useStarterPrompt('Conduct an interactive 1-question-at-a-time MCQ quiz on chemistry & general science.', 'quiz')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="help-circle" class="w-3.5 h-3.5 text-sky-400"></i> Take an MCQ quiz
               </button>
@@ -950,9 +1115,6 @@
               </button>
               <button onclick="useStarterPrompt('Write a Python script using matplotlib to plot a sine and cosine wave with grid and legend.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-emerald-400"></i> Run Python chart
-              </button>
-              <button onclick="useStarterPrompt('Build a sleek interactive calculator in a single HTML file.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="code" class="w-3.5 h-3.5 text-amber-400"></i> Build web app
               </button>
             </div>
           </div>
@@ -1057,7 +1219,6 @@
         if (proseEl.dataset.quizEnhanced) return;
         proseEl.dataset.quizEnhanced = 'true';
 
-        // Turn A. / B. / C. / D. lines into clickable interactive MCQ cards
         const candidates = Array.from(proseEl.querySelectorAll('li, p, blockquote p'));
         const optionNodes = candidates.filter(el => {
           const txt = el.textContent.trim();
@@ -1177,7 +1338,7 @@
     }
 
     // ==========================================
-    // 5. IN-BROWSER PYTHON CODE INTERPRETER
+    // 6. IN-BROWSER PYTHON CODE INTERPRETER
     // ==========================================
     let pyodideInstance = null;
     async function runPythonInBrowser(code) {
@@ -1268,7 +1429,7 @@ ${code}
     }
 
     // ==========================================
-    // 6. FAST STREAMING ENGINE & SCROLL LOCK
+    // 7. FAST STREAMING ENGINE WITH LIVE TIME & WEATHER
     // ==========================================
     async function handleSendOrStop(voicePromptOverride = null) {
       if (state.isGenerating) {
@@ -1281,7 +1442,6 @@ ${code}
       const text = voicePromptOverride !== null ? voicePromptOverride.trim() : input.value.trim();
       if (!text && state.attachments.length === 0) return;
 
-      // Auto-learn user preferences from natural language
       if (text) autoLearnUserPreferences(text);
 
       if (!state.currentChatId) {
@@ -1340,17 +1500,40 @@ ${code}
       const assistantIdx = chat.messages.length - 1;
       renderMessages(true);
 
-      let webContext = '';
       const lastUserMsg = chat.messages[assistantIdx - 1];
+      const promptText = lastUserMsg?.content || '';
 
-      const urlMatch = (lastUserMsg?.content || '').match(/https?:\/\/[^\s)]+/i);
+      // 1. Live Clock, Timezones & Device Telemetry
+      const timeInfo = getLiveTimeSnapshot();
+      let liveEnvBlock = `Live Environment Context:
+- User Local Date & Time: ${timeInfo.localFull}
+- User IANA Timezone: ${timeInfo.localTZ}
+- World Clocks Right Now: ${timeInfo.worldClocks}
+- User Local Weather: ${state.env.weatherSummary}
+- Device Battery: ${state.env.battery} | Online: ${navigator.onLine ? 'Yes' : 'Offline'}`;
+
+      // 2. Auto-detect city weather queries (e.g., "weather in Tokyo", "temperature at Durgapur")
+      const cityMatch = promptText.match(/\b(?:weather|temperature|forecast|climate|time)\s+(?:in|at|for|of)\s+([a-zA-Z\s]{2,28})/i);
+      if (cityMatch && cityMatch[1]) {
+        const targetCity = cityMatch[1].replace(/\b(right now|today|tomorrow|please|currently)\b/gi, '').trim();
+        if (targetCity.length >= 2) {
+          const cityWeather = await fetchWeatherForCity(targetCity);
+          if (cityWeather) {
+            liveEnvBlock += `\n- Requested City Live Data: ${cityWeather}`;
+          }
+        }
+      }
+
+      // 3. Optional URL Reader & Web Search
+      let webContext = '';
+      const urlMatch = promptText.match(/https?:\/\/[^\s)]+/i);
       if (urlMatch) {
         const pageText = await fetchReadableUrl(urlMatch[0]);
         if (pageText) webContext += `Fetched URL (${urlMatch[0]}):\n${pageText}\n\n`;
       }
 
-      if (state.features.search && lastUserMsg?.content) {
-        const searchResults = await fetchLiveWebContext(lastUserMsg.content);
+      if (state.features.search && promptText) {
+        const searchResults = await fetchLiveWebContext(promptText);
         if (searchResults) webContext += `Live Web Search Results:\n${searchResults}`;
       }
 
@@ -1358,8 +1541,8 @@ ${code}
       if (!state.memory.systemPrompt.includes('Core Behavior:')) {
         systemParts.push(CORE_LOGIC_DIRECTIVE);
       }
+      systemParts.push(liveEnvBlock);
 
-      // Inject Saved Response Length Preference
       const depthMap = {
         short: 'User Response Length Preference: SHORT & CRISP. Keep answers concise, high-signal, and under 5 bullet points or 120 words unless writing runnable code.',
         balanced: 'User Response Length Preference: BALANCED. Be direct, clear, and proportional to the question without unnecessary fluff.',
@@ -1388,7 +1571,7 @@ D. [Option D]
 - When the user selects an option, state whether they are Correct or Incorrect, explain why according to their saved length preference, display their running score (e.g., Score: 1/1), and present the next question.`);
       }
       if (webContext) {
-        systemParts.push(`Real-Time Web & URL Context (${new Date().toDateString()}):\n${webContext}`);
+        systemParts.push(`Real-Time Web & URL Context:\n${webContext}`);
       }
 
       let finalText = '';
@@ -1591,7 +1774,7 @@ D. [Option D]
     }
 
     // ==========================================
-    // 7. HANDS-FREE LIVE VOICE MODE & DICTATION
+    // 8. HANDS-FREE LIVE VOICE MODE & DICTATION
     // ==========================================
     let liveVoiceActive = false;
     let liveRec = null;
@@ -1695,7 +1878,7 @@ D. [Option D]
     }
 
     // ==========================================
-    // 8. FILE ATTACHMENTS & UI HELPERS
+    // 9. FILE ATTACHMENTS & UI HELPERS
     // ==========================================
     function handleFileSelect(e) {
       const files = Array.from(e.target.files || []);
@@ -1932,75 +2115,3 @@ D. [Option D]
     }
 
     function syncSettingsUI() {
-      document.getElementById('provider-select').value = state.settings.provider;
-      document.getElementById('endpoint-input').value = state.settings.endpoint;
-      document.getElementById('apikey-input').value = state.settings.apiKey;
-      document.getElementById('custom-model-input').value = state.settings.customModel || '';
-      document.getElementById('model-select').value = state.settings.model;
-
-      const pill = document.getElementById('provider-pill');
-      if (state.settings.provider === 'proxy' || !state.settings.apiKey) {
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span class="hidden sm:inline">Proxy</span>`;
-      } else {
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span class="hidden sm:inline">Custom Key</span>`;
-      }
-    }
-
-    function onProviderSelectChange() {
-      const p = document.getElementById('provider-select').value;
-      const ep = document.getElementById('endpoint-input');
-      if (p === 'proxy') ep.value = DEFAULT_PROXY_URL;
-      if (p === 'openrouter') ep.value = 'https://openrouter.ai/api/v1/chat/completions';
-      if (p === 'gemini') ep.value = 'https://generativelanguage.googleapis.com/v1beta';
-    }
-
-    function onModelChange() {
-      state.settings.model = document.getElementById('model-select').value;
-      if (state.settings.model === 'custom') openModal('settings-modal');
-      localStorage.setItem('asta_settings', JSON.stringify(state.settings));
-    }
-
-    function resetToDefaultProxy() {
-      state.settings = {
-        provider: 'proxy',
-        endpoint: DEFAULT_PROXY_URL,
-        apiKey: '',
-        model: DEFAULT_MODEL,
-        customModel: ''
-      };
-      localStorage.setItem('asta_settings', JSON.stringify(state.settings));
-      syncSettingsUI();
-    }
-
-    function saveSettings() {
-      state.settings.provider = document.getElementById('provider-select').value;
-      state.settings.endpoint = document.getElementById('endpoint-input').value.trim() || DEFAULT_PROXY_URL;
-      state.settings.apiKey = document.getElementById('apikey-input').value.trim();
-      state.settings.customModel = document.getElementById('custom-model-input').value.trim();
-      if (state.settings.customModel) state.settings.model = 'custom';
-      localStorage.setItem('asta_settings', JSON.stringify(state.settings));
-      syncSettingsUI();
-      closeModal('settings-modal');
-    }
-
-    function saveMemory() {
-      state.memory.responseDepth = document.getElementById('memory-depth-select').value;
-      state.memory.systemPrompt = document.getElementById('system-prompt-input').value.trim();
-      state.memory.notes = document.getElementById('memory-notes-input').value.trim();
-      localStorage.setItem('asta_memory', JSON.stringify(state.memory));
-      syncResponseDepthUI();
-      updateMemoryBadge();
-      closeModal('memory-modal');
-    }
-
-    function updateMemoryBadge() {
-      const lines = state.memory.notes.split('\n').filter(Boolean).length;
-      document.getElementById('memory-badge').textContent = lines;
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
-    }
-  </script>
-</body>
-</html>
