@@ -204,7 +204,7 @@
     <!-- Bottom Sidebar Controls -->
     <div class="p-2 border-t border-white/10 space-y-0.5 text-xs">
       <button onclick="openModal('memory-modal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-gray-300 hover:bg-gptHover transition cursor-pointer">
-        <span class="flex items-center gap-2.5"><i data-lucide="brain" class="w-4 h-4 text-gptMuted"></i> Memory & Instructions</span>
+        <span class="flex items-center gap-2.5"><i data-lucide="brain" class="w-4 h-4 text-gptMuted"></i> Memory & Preferences</span>
         <span id="memory-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 text-gray-300">0</span>
       </button>
       <button onclick="openModal('workspace-modal')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-gray-300 hover:bg-gptHover transition cursor-pointer">
@@ -229,7 +229,7 @@
 
         <!-- Model Dropdown -->
         <div class="relative flex items-center">
-          <select id="model-select" onchange="onModelChange()" class="appearance-none bg-transparent hover:bg-gptComposer text-gray-100 text-sm sm:text-[15px] font-semibold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none cursor-pointer max-w-[215px] sm:max-w-[310px] truncate transition">
+          <select id="model-select" onchange="onModelChange()" class="appearance-none bg-transparent hover:bg-gptComposer text-gray-100 text-sm sm:text-[15px] font-semibold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none cursor-pointer max-w-[205px] sm:max-w-[290px] truncate transition">
             <option value="openrouter/free" class="bg-gptComposer text-white">Asta Pro · Fast Auto (:free)</option>
             <option value="google/gemini-2.0-flash-exp:free" class="bg-gptComposer text-white">Gemini 2.0 Flash (Vision)</option>
             <option value="meta-llama/llama-3.3-70b-instruct:free" class="bg-gptComposer text-white">Llama 3.3 70B Instruct</option>
@@ -239,6 +239,13 @@
             <option value="custom" class="bg-gptComposer text-white">Custom Model ID...</option>
           </select>
           <i data-lucide="chevron-down" class="w-4 h-4 text-gptMuted absolute right-2 pointer-events-none"></i>
+        </div>
+
+        <!-- Persistent Response Style Preference Selector -->
+        <div class="hidden sm:flex items-center bg-gptComposer/70 border border-white/10 rounded-full p-0.5 text-[11px]" title="Saved response length preference">
+          <button id="pref-short" onclick="setResponseDepth('short')" class="px-2.5 py-1 rounded-full transition cursor-pointer">⚡ Short</button>
+          <button id="pref-balanced" onclick="setResponseDepth('balanced')" class="px-2.5 py-1 rounded-full transition cursor-pointer">Balanced</button>
+          <button id="pref-detailed" onclick="setResponseDepth('detailed')" class="px-2.5 py-1 rounded-full transition cursor-pointer">📖 Detailed</button>
         </div>
       </div>
 
@@ -250,7 +257,7 @@
 
         <button onclick="toggleCanvas()" id="canvas-toggle-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Open Canvas / Python Runner">
           <i data-lucide="terminal-square" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Canvas</span>
+          <span class="hidden md:inline">Canvas</span>
         </button>
 
         <button onclick="openModal('settings-modal')" id="provider-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="API Configuration">
@@ -268,7 +275,7 @@
         <div id="messages-container" onscroll="handleChatScroll()" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-6"></div>
 
         <!-- Floating Jump-to-Latest Button -->
-        <button id="scroll-bottom-btn" onclick="scrollToBottom(true)" class="hidden absolute bottom-32 left-1/2 -translate-x-1/2 z-10 w-8 h-8 rounded-full bg-gptComposer border border-white/15 text-gray-200 hover:text-white hover:bg-gptHover shadow-lg flex items-center justify-center transition cursor-pointer" title="Scroll to bottom">
+        <button id="scroll-bottom-btn" onclick="scrollToBottom(true)" class="hidden absolute bottom-36 left-1/2 -translate-x-1/2 z-10 w-8 h-8 rounded-full bg-gptComposer border border-white/15 text-gray-200 hover:text-white hover:bg-gptHover shadow-lg flex items-center justify-center transition cursor-pointer" title="Scroll to bottom">
           <i data-lucide="arrow-down" class="w-4 h-4"></i>
         </button>
 
@@ -281,7 +288,7 @@
               <textarea
                 id="prompt-input"
                 rows="1"
-                placeholder="Ask anything, paste a URL, or upload CSV/images..."
+                placeholder="Ask anything, paste a URL, or start an interactive quiz..."
                 onkeydown="handleInputKeydown(event)"
                 oninput="autoResizeTextarea(this)"
                 class="w-full bg-transparent text-[15px] text-gray-100 placeholder-gptMuted px-1.5 py-1 resize-none focus:outline-none max-h-48 leading-relaxed"
@@ -304,9 +311,14 @@
                     <span>Reason</span>
                   </button>
 
+                  <button id="toggle-quiz" onclick="toggleFeature('quiz')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Interactive 1-by-1 MCQ Quiz Mode">
+                    <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    <span>Quiz</span>
+                  </button>
+
                   <button id="toggle-image" onclick="toggleFeature('image')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Generate AI image">
                     <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">Create image</span>
+                    <span class="hidden sm:inline">Image</span>
                   </button>
                 </div>
 
@@ -326,9 +338,10 @@
               </div>
             </div>
 
-            <p class="text-center text-[11px] text-gptMuted mt-2">
-              Asta Pro • Scroll up anytime during streaming to read from the top
-            </p>
+            <div class="flex items-center justify-between text-[11px] text-gptMuted mt-2 px-1">
+              <span>Asta Pro • Remembers your preferred style & memory across chats</span>
+              <span id="mobile-depth-indicator" class="sm:hidden text-gray-300 cursor-pointer underline" onclick="cycleResponseDepth()">Style: Balanced</span>
+            </div>
           </div>
         </div>
       </div>
@@ -400,7 +413,7 @@
       <div class="pt-3 border-t border-white/10 space-y-2.5 text-xs">
         <p class="font-medium text-gray-200">+ Create Your Own Custom GPT</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="new-gpt-name" type="text" placeholder="GPT Name (e.g., JEE Physics Tutor)" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
+          <input id="new-gpt-name" type="text" placeholder="GPT Name (e.g., Chemistry Quiz Master)" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
           <input id="new-gpt-desc" type="text" placeholder="Short description" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
         </div>
         <textarea id="new-gpt-prompt" rows="2" placeholder="System instructions & knowledge base for this GPT..." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-100 focus:outline-none"></textarea>
@@ -456,22 +469,30 @@
     </div>
   </div>
 
-  <!-- Memory & Custom Instructions Modal -->
+  <!-- Memory & Preferences Modal -->
   <div id="memory-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
-        <h3 class="text-sm font-semibold text-white">Persistent Memory & Instructions</h3>
+        <h3 class="text-sm font-semibold text-white">Persistent Memory & User Preferences</h3>
         <button onclick="closeModal('memory-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block text-gray-300 mb-1">Global Response Style & Logic Rules</label>
+          <label class="block text-gray-300 mb-1">Default Answer Length Preference (Saved automatically)</label>
+          <select id="memory-depth-select" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none">
+            <option value="short">Short & Crisp (Concise bullets & direct conclusions)</option>
+            <option value="balanced">Balanced (Clear, proportional detail)</option>
+            <option value="detailed">Long & Detailed (In-depth explanations, derivations & examples)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-gray-300 mb-1">Global Custom Instructions</label>
           <textarea id="system-prompt-input" rows="3" class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-200 focus:outline-none"></textarea>
         </div>
         <div>
-          <label class="block text-gray-300 mb-1">Saved Memory Facts (Persists across all chats)</label>
-          <textarea id="memory-notes-input" rows="4" placeholder="e.g., I prefer Python for data analysis. Keep answers direct." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-200 focus:outline-none"></textarea>
+          <label class="block text-gray-300 mb-1">Remembered Facts & Preferences (Persists across all chats)</label>
+          <textarea id="memory-notes-input" rows="4" placeholder="Asta automatically learns your preferences here, or you can add facts (e.g., I prefer Python, quiz me with tricky questions)..." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-200 focus:outline-none"></textarea>
         </div>
       </div>
 
@@ -490,7 +511,7 @@
         <button onclick="closeModal('workspace-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <p class="text-gray-300 leading-relaxed">
-        Export your chats, custom GPTs, and memory into a portable JSON file to transfer across devices or share with teammates, or export the current chat as Markdown.
+        Export your chats, custom GPTs, and remembered preferences into a portable JSON file to transfer across devices or share with teammates.
       </p>
       <div class="flex flex-col gap-2 pt-1">
         <button onclick="exportCurrentChat()" class="w-full py-2.5 px-4 rounded-xl bg-gptMain hover:bg-white/10 border border-white/15 text-left flex items-center justify-between cursor-pointer">
@@ -524,15 +545,15 @@
     ];
 
     const CORE_LOGIC_DIRECTIVE = `Core Behavior:
-- Be crisp, direct, and to the point. Start immediately with the answer in sentence 1—never use robotic openers or padded summary closings.
-- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases candidly, and reason through ambiguous problems systematically.
-- Keep explanations tight and high-signal using clean bullets, tables, or runnable code blocks.`;
+- Start immediately with the answer in sentence 1—never use robotic openers or padded summary closings.
+- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases candidly, and reason systematically.
+- Honor the user's saved response depth preference and remembered facts seamlessly.`;
 
     const BUILTIN_GPTS = [
-      { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with search, vision & code tools.', prompt: `You are Asta Pro, a sharp, autonomous reasoning assistant.\n${CORE_LOGIC_DIRECTIVE}` },
+      { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with interactive quizzes, search & code tools.', prompt: `You are Asta Pro, a sharp, autonomous reasoning assistant.\n${CORE_LOGIC_DIRECTIVE}` },
+      { id: 'quiz-master', name: 'Interactive Quiz Master', desc: 'Conducts 1-by-1 adaptive MCQ drills with instant grading & score tracking.', prompt: `You are an interactive Quiz Master. Ask ONE multiple-choice question at a time with options formatted strictly as A., B., C., D. on separate lines. Wait for the user's selection, grade it clearly, explain why, track their score, and ask the next question.\n${CORE_LOGIC_DIRECTIVE}` },
       { id: 'data-analyst', name: 'Data Analyst (Python)', desc: 'Analyzes CSV/Excel datasets and writes runnable matplotlib charts.', prompt: `You are an expert Python Data Analyst. Write self-contained Python code using pandas/matplotlib/numpy (rendering plots via plt.show()) so it runs directly in the browser sandbox.\n${CORE_LOGIC_DIRECTIVE}` },
-      { id: 'code-architect', name: 'Software Architect', desc: 'Full-stack engineering, debugging, and live HTML/JS apps.', prompt: `You are a principal software architect. Deliver complete, bug-free, production-grade code without placeholders.\n${CORE_LOGIC_DIRECTIVE}` },
-      { id: 'academic-tutor', name: 'STEM & Logic Solver', desc: 'First-principles math, physics, and engineering problem solver.', prompt: `You are a rigorous STEM and logic problem solver. Derive solutions step-by-step using first principles before stating the final result.\n${CORE_LOGIC_DIRECTIVE}` }
+      { id: 'code-architect', name: 'Software Architect', desc: 'Full-stack engineering, debugging, and live HTML/JS apps.', prompt: `You are a principal software architect. Deliver complete, bug-free, production-grade code without placeholders.\n${CORE_LOGIC_DIRECTIVE}` }
     ];
 
     let state = {
@@ -549,9 +570,10 @@
       },
       memory: JSON.parse(localStorage.getItem('asta_memory') || 'null') || {
         systemPrompt: BUILTIN_GPTS[0].prompt,
-        notes: ''
+        notes: '',
+        responseDepth: 'balanced'
       },
-      features: { search: false, think: false, image: false },
+      features: { search: false, think: false, quiz: false, image: false },
       attachments: [],
       uploadedDatasets: {},
       isGenerating: false,
@@ -560,6 +582,8 @@
       latestCanvasCode: '',
       latestCanvasExt: 'html'
     };
+
+    if (!state.memory.responseDepth) state.memory.responseDepth = 'balanced';
 
     marked.setOptions({
       breaks: true,
@@ -573,11 +597,12 @@
     });
 
     // ==========================================
-    // 2. INITIALIZATION & SMART AUTO-SCROLL LOCK
+    // 2. INITIALIZATION, PREFERENCES & SCROLL LOCK
     // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       syncSettingsUI();
+      syncResponseDepthUI();
       renderChatList();
       renderGPTsModal();
       updateMemoryBadge();
@@ -588,6 +613,63 @@
         renderMessages();
       }
     });
+
+    function setResponseDepth(depth, silent = false) {
+      state.memory.responseDepth = depth;
+      localStorage.setItem('asta_memory', JSON.stringify(state.memory));
+      syncResponseDepthUI();
+    }
+
+    function cycleResponseDepth() {
+      const order = ['short', 'balanced', 'detailed'];
+      const next = order[(order.indexOf(state.memory.responseDepth) + 1) % order.length];
+      setResponseDepth(next);
+    }
+
+    function syncResponseDepthUI() {
+      const depth = state.memory.responseDepth || 'balanced';
+      ['short', 'balanced', 'detailed'].forEach(mode => {
+        const btn = document.getElementById(`pref-${mode}`);
+        if (!btn) return;
+        if (mode === depth) {
+          btn.className = 'px-2.5 py-1 rounded-full bg-white text-black font-semibold transition cursor-pointer';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-full text-gptMuted hover:text-white transition cursor-pointer';
+        }
+      });
+      const mobileInd = document.getElementById('mobile-depth-indicator');
+      if (mobileInd) {
+        const label = depth === 'short' ? '⚡ Short' : depth === 'detailed' ? '📖 Detailed' : 'Balanced';
+        mobileInd.textContent = `Style: ${label}`;
+      }
+    }
+
+    function autoLearnUserPreferences(userText) {
+      const lower = userText.toLowerCase();
+      let updated = false;
+
+      // Detect explicit length preferences
+      if (/\b(always give short|keep answers short|prefer short|short answers only|be brief)\b/.test(lower)) {
+        setResponseDepth('short');
+      } else if (/\b(always give long|detailed answers|in-depth explanations|long and detailed)\b/.test(lower)) {
+        setResponseDepth('detailed');
+      }
+
+      // Detect explicit "remember that..." or "my preference is..." statements
+      const memMatch = userText.match(/(?:remember that|remember my|my preference is|i prefer|call me)\s+([^\.\n!?]+)/i);
+      if (memMatch && memMatch[1]) {
+        const fact = memMatch[1].trim();
+        if (fact.length > 2 && fact.length < 140 && !state.memory.notes.toLowerCase().includes(fact.toLowerCase())) {
+          state.memory.notes = (state.memory.notes ? state.memory.notes.trim() + '\n' : '') + `- User preference: ${fact}`;
+          updated = true;
+        }
+      }
+
+      if (updated) {
+        localStorage.setItem('asta_memory', JSON.stringify(state.memory));
+        updateMemoryBadge();
+      }
+    }
 
     function handleChatScroll() {
       const container = document.getElementById('messages-container');
@@ -741,6 +823,7 @@
       localStorage.setItem('asta_active_gpt', id);
       const gpt = getActiveGPT();
       state.memory.systemPrompt = gpt.prompt;
+      if (id === 'quiz-master' && !state.features.quiz) toggleFeature('quiz');
       renderGPTsModal();
       closeModal('gpts-modal');
     }
@@ -761,7 +844,7 @@
     }
 
     // ==========================================
-    // 4. INTERACTIVE GRIMOIRE LOADER & MESSAGES
+    // 4. INTERACTIVE GRIMOIRE LOADER, QUIZ CARDS & MESSAGES
     // ==========================================
     const ASTA_LOADING_QUIPS = [
       'Channeling the 5-leaf grimoire...',
@@ -857,16 +940,16 @@
             <h1 class="text-2xl sm:text-[28px] font-semibold text-white tracking-tight mb-2">
               What can I help with?
             </h1>
-            <p class="text-xs text-gptMuted mb-6">Active Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span></p>
+            <p class="text-xs text-gptMuted mb-6">Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span> • Style: <span class="text-gray-300 font-medium capitalize">${state.memory.responseDepth}</span></p>
             <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
+              <button onclick="useStarterPrompt('Conduct an interactive 1-question-at-a-time MCQ quiz on chemistry & general science.', 'quiz')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5 text-sky-400"></i> Take an MCQ quiz
+              </button>
               <button onclick="useStarterPrompt('Create an image of a futuristic cyberpunk library with glowing holographic books', 'image')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="image" class="w-3.5 h-3.5 text-purple-400"></i> Create image
               </button>
               <button onclick="useStarterPrompt('Write a Python script using matplotlib to plot a sine and cosine wave with grid and legend.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-emerald-400"></i> Run Python chart
-              </button>
-              <button onclick="useStarterPrompt('Search the web for the latest breakthroughs in open-source AI models.', 'search')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i> Browse web
               </button>
               <button onclick="useStarterPrompt('Build a sleek interactive calculator in a single HTML file.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="code" class="w-3.5 h-3.5 text-amber-400"></i> Build web app
@@ -880,6 +963,7 @@
 
       container.innerHTML = chat.messages.map((msg, idx) => buildMessageHTML(msg, idx)).join('');
       enhanceCodeBlocks(container);
+      enhanceInteractiveQuizAndPills(container);
       lucide.createIcons();
 
       if (preserveScroll || state.isUserScrolledUp) {
@@ -926,6 +1010,34 @@
         ? marked.parse(msg.content)
         : createCreativeLoaderHTML();
 
+      const actionChips = msg.content ? `
+        <div class="flex flex-wrap items-center gap-1.5 mt-3">
+          <button onclick="chooseAnswerStyle('short')" class="px-2.5 py-1 rounded-full bg-gptComposer/80 hover:bg-white/15 border border-white/10 text-[11px] text-gray-300 hover:text-white transition cursor-pointer" title="Condense into short bullets & save preference">
+            ⚡ Short & crisp
+          </button>
+          <button onclick="chooseAnswerStyle('detailed')" class="px-2.5 py-1 rounded-full bg-gptComposer/80 hover:bg-white/15 border border-white/10 text-[11px] text-gray-300 hover:text-white transition cursor-pointer" title="Expand with full details & save preference">
+            📖 Long & detailed
+          </button>
+          <button onclick="startTopicQuiz()" class="px-2.5 py-1 rounded-full bg-gptComposer/80 hover:bg-white/15 border border-white/10 text-[11px] text-gray-300 hover:text-white transition cursor-pointer" title="Start 1-by-1 interactive MCQ quiz on this">
+            🎯 Quiz me
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1 mt-1.5 opacity-85 sm:opacity-0 group-hover:opacity-100 transition">
+          <button onclick="copyMessageText(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Copy">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="speakMessage(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Read aloud">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="regenerateLast(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Regenerate">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="continueGeneration(${idx})" class="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Continue cut-off output">
+            <i data-lucide="fast-forward" class="w-3 h-3"></i> Continue
+          </button>
+        </div>
+      ` : '';
+
       return `
         <div class="max-w-3xl mx-auto flex items-start gap-3.5 group">
           <div class="w-7 h-7 rounded-full overflow-hidden border border-white/15 bg-black shrink-0 mt-1 flex items-center justify-center">
@@ -933,23 +1045,82 @@
           </div>
           <div class="flex-1 min-w-0">
             <div class="prose max-w-none">${rendered}</div>
-            <div class="flex flex-wrap items-center gap-1 mt-2 opacity-85 sm:opacity-0 group-hover:opacity-100 transition">
-              <button onclick="copyMessageText(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Copy">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="speakMessage(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Read aloud">
-                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="regenerateLast(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Regenerate">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="continueGeneration(${idx})" class="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Continue cut-off output">
-                <i data-lucide="fast-forward" class="w-3 h-3"></i> Continue
-              </button>
-            </div>
+            ${actionChips}
           </div>
         </div>
       `;
+    }
+
+    function enhanceInteractiveQuizAndPills(root) {
+      if (state.isGenerating) return;
+      root.querySelectorAll('.prose').forEach(proseEl => {
+        if (proseEl.dataset.quizEnhanced) return;
+        proseEl.dataset.quizEnhanced = 'true';
+
+        // Turn A. / B. / C. / D. lines into clickable interactive MCQ cards
+        const candidates = Array.from(proseEl.querySelectorAll('li, p, blockquote p'));
+        const optionNodes = candidates.filter(el => {
+          const txt = el.textContent.trim();
+          return /^[A-D][\.\)\:]\s+.+/i.test(txt) && txt.length < 220;
+        });
+
+        if (optionNodes.length >= 2 && optionNodes.length <= 5) {
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2 my-3 not-prose';
+
+          optionNodes.forEach(node => {
+            const rawText = node.textContent.trim();
+            const match = rawText.match(/^([A-D])[\.\)\:]\s+(.+)$/i);
+            if (!match) return;
+            const letter = match[1].toUpperCase();
+            const label = match[2];
+
+            const btn = document.createElement('button');
+            btn.className = 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-gptComposer hover:bg-white/15 border border-white/15 hover:border-sky-400/60 text-left text-xs sm:text-[13px] text-gray-100 transition cursor-pointer group';
+            btn.innerHTML = `
+              <span class="w-6 h-6 rounded-lg bg-white/10 group-hover:bg-sky-500/30 group-hover:text-sky-300 font-semibold flex items-center justify-center shrink-0 transition">${letter}</span>
+              <span class="leading-snug">${escapeHtml(label)}</span>
+            `;
+            btn.onclick = () => {
+              btnGroup.querySelectorAll('button').forEach(b => {
+                b.disabled = true;
+                b.classList.add('opacity-50', 'cursor-not-allowed');
+              });
+              btn.classList.remove('opacity-50');
+              btn.classList.add('border-sky-400', 'bg-sky-500/20');
+              if (!state.features.quiz) toggleFeature('quiz');
+              sendQuickFollowUp(`My answer is ${letter} (${label}). Grade it, explain why in the user's preferred style, and ask the next question.`);
+            };
+            btnGroup.appendChild(btn);
+            node.style.display = 'none';
+          });
+
+          if (btnGroup.children.length > 0) {
+            optionNodes[0].parentNode.insertBefore(btnGroup, optionNodes[0]);
+          }
+        }
+      });
+    }
+
+    function chooseAnswerStyle(style) {
+      setResponseDepth(style);
+      if (style === 'short') {
+        sendQuickFollowUp('Rewrite your previous answer in a short, crisp format (3–4 high-signal bullet points max) and remember I prefer concise answers.');
+      } else {
+        sendQuickFollowUp('Expand your previous answer into a long, detailed explanation with step-by-step reasoning, examples, and key takeaways.');
+      }
+    }
+
+    function startTopicQuiz() {
+      if (!state.features.quiz) toggleFeature('quiz');
+      sendQuickFollowUp('Quiz me on this topic one multiple-choice question at a time (with clickable A, B, C, D options).');
+    }
+
+    function sendQuickFollowUp(promptText) {
+      if (state.isGenerating) return;
+      const input = document.getElementById('prompt-input');
+      input.value = promptText;
+      handleSendOrStop();
     }
 
     function enhanceCodeBlocks(root) {
@@ -1110,6 +1281,9 @@ ${code}
       const text = voicePromptOverride !== null ? voicePromptOverride.trim() : input.value.trim();
       if (!text && state.attachments.length === 0) return;
 
+      // Auto-learn user preferences from natural language
+      if (text) autoLearnUserPreferences(text);
+
       if (!state.currentChatId) {
         const newChat = {
           id: 'chat_' + Date.now(),
@@ -1184,14 +1358,34 @@ ${code}
       if (!state.memory.systemPrompt.includes('Core Behavior:')) {
         systemParts.push(CORE_LOGIC_DIRECTIVE);
       }
+
+      // Inject Saved Response Length Preference
+      const depthMap = {
+        short: 'User Response Length Preference: SHORT & CRISP. Keep answers concise, high-signal, and under 5 bullet points or 120 words unless writing runnable code.',
+        balanced: 'User Response Length Preference: BALANCED. Be direct, clear, and proportional to the question without unnecessary fluff.',
+        detailed: 'User Response Length Preference: LONG & DETAILED. Provide thorough, step-by-step explanations, worked examples, edge cases, and complete breakdowns.'
+      };
+      systemParts.push(depthMap[state.memory.responseDepth] || depthMap.balanced);
+
       if (state.memory.notes.trim()) {
-        systemParts.push(`Persistent User Memory:\n${state.memory.notes.trim()}`);
+        systemParts.push(`Persistent User Memory & Preferences (Always respect these):\n${state.memory.notes.trim()}`);
       }
       if (Object.keys(state.uploadedDatasets).length > 0) {
         systemParts.push(`Available local files in Python sandbox: ${Object.keys(state.uploadedDatasets).join(', ')}`);
       }
       if (state.features.think) {
-        systemParts.push('Deep Reason Mode: Break down your logical steps, verify edge cases, and present a crisp, authoritative final answer.');
+        systemParts.push('Deep Reason Mode: Break down your logical steps, verify edge cases, and present an authoritative final answer.');
+      }
+      if (state.features.quiz) {
+        systemParts.push(`Interactive Quiz Mode Enabled:
+- Conduct an interactive quiz ONE question at a time. Never reveal the answer in the same message as the question.
+- Format the 4 choices strictly on separate lines as:
+A. [Option A]
+B. [Option B]
+C. [Option C]
+D. [Option D]
+- End with "Click an option below:" so the UI renders interactive buttons.
+- When the user selects an option, state whether they are Correct or Incorrect, explain why according to their saved length preference, display their running score (e.g., Score: 1/1), and present the next question.`);
       }
       if (webContext) {
         systemParts.push(`Real-Time Web & URL Context (${new Date().toDateString()}):\n${webContext}`);
@@ -1222,6 +1416,7 @@ ${code}
       } finally {
         setGenerating(false);
         persistChats();
+        renderMessages(true);
       }
       return finalText;
     }
@@ -1240,10 +1435,9 @@ ${code}
         ? (state.settings.endpoint || DEFAULT_PROXY_URL)
         : (state.settings.endpoint || 'https://openrouter.ai/api/v1/chat/completions');
 
-      // Keep recent 10 turns for fast first-token latency
       const apiMessages = [
         { role: 'system', content: systemText },
-        ...chat.messages.slice(0, -1).slice(-10).map(m => {
+        ...chat.messages.slice(0, -1).slice(-12).map(m => {
           if (m.images && m.images.length > 0) {
             return {
               role: m.role,
@@ -1325,14 +1519,13 @@ ${code}
           } catch (_) {}
         }
       }
-      renderMessages(true);
     }
 
     async function streamGoogleGemini(chat, assistantIdx, systemText, modelName) {
       const cleanModel = modelName.includes('gemini') ? modelName.replace('google/', '').replace(':free', '') : 'gemini-2.0-flash';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${encodeURIComponent(state.settings.apiKey)}`;
 
-      const contents = chat.messages.slice(0, -1).slice(-10).map(m => ({
+      const contents = chat.messages.slice(0, -1).slice(-12).map(m => ({
         role: m.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: m.content }]
       }));
@@ -1347,7 +1540,6 @@ ${code}
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       chat.messages[assistantIdx].content = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response returned.';
-      renderMessages(true);
     }
 
     function updateStreamingMessageDOM(content) {
@@ -1571,6 +1763,7 @@ ${code}
     function toggleFeature(feat) {
       state.features[feat] = !state.features[feat];
       const btn = document.getElementById(`toggle-${feat}`);
+      if (!btn) return;
       if (state.features[feat]) {
         btn.classList.add('bg-sky-500/20', 'text-sky-300', 'border-sky-400/40');
         btn.classList.remove('text-gray-300', 'border-white/10');
@@ -1699,6 +1892,7 @@ ${code}
           persistChats();
           localStorage.setItem('asta_custom_gpts', JSON.stringify(state.customGPTs));
           localStorage.setItem('asta_memory', JSON.stringify(state.memory));
+          syncResponseDepthUI();
           renderChatList();
           renderGPTsModal();
           updateMemoryBadge();
@@ -1721,6 +1915,7 @@ ${code}
 
     function openModal(id) {
       if (id === 'memory-modal') {
+        document.getElementById('memory-depth-select').value = state.memory.responseDepth || 'balanced';
         document.getElementById('system-prompt-input').value = state.memory.systemPrompt;
         document.getElementById('memory-notes-input').value = state.memory.notes;
       }
@@ -1789,9 +1984,11 @@ ${code}
     }
 
     function saveMemory() {
+      state.memory.responseDepth = document.getElementById('memory-depth-select').value;
       state.memory.systemPrompt = document.getElementById('system-prompt-input').value.trim();
       state.memory.notes = document.getElementById('memory-notes-input').value.trim();
       localStorage.setItem('asta_memory', JSON.stringify(state.memory));
+      syncResponseDepthUI();
       updateMemoryBadge();
       closeModal('memory-modal');
     }
