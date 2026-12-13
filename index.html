@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Asta Pro — Universal AI</title>
+  <title>Asta Pro</title>
 
-  <!-- PWA Manifest & Native App Icons -->
+  <!-- PWA Manifest & App Icons -->
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#09090F" />
+  <meta name="theme-color" content="#212121" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -22,17 +22,16 @@
       theme: {
         extend: {
           colors: {
-            obsidian: '#09090F',
-            surface: '#11111A',
-            elevated: '#181824',
-            borderDark: '#252538',
-            neonViolet: '#9D4EDD',
-            electricCyan: '#00F5D4',
-            solarGold: '#FFB703'
+            gptMain: '#212121',
+            gptSidebar: '#171717',
+            gptComposer: '#2F2F2F',
+            gptHover: '#2A2B32',
+            gptBorder: '#383838',
+            gptMuted: '#9B9B9B'
           },
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
           }
         }
       }
@@ -42,445 +41,359 @@
   <!-- Fonts, Markdown, Syntax Highlighting & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
     body {
-      background-color: #09090F;
-      color: #F3F4F6;
-      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #212121;
+      color: #ECECEC;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    .asta-gradient-text {
-      background: linear-gradient(135deg, #C77DFF 0%, #9D4EDD 45%, #00F5D4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .asta-gradient-bg {
-      background: linear-gradient(135deg, #7B2CBF 0%, #3A86FF 50%, #00F5D4 100%);
-    }
-    .asta-glow {
-      box-shadow: 0 0 24px rgba(157, 78, 221, 0.25), 0 0 12px rgba(0, 245, 212, 0.15);
-    }
-    /* Custom Scrollbars */
+
+    /* Subtle Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #252538; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3b3b58; }
+    ::-webkit-scrollbar-thumb { background: #3A3A3A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #525252; }
 
-    /* Markdown Typography */
+    /* Clean ChatGPT-style Prose */
+    .prose {
+      color: #ECECEC;
+      font-size: 0.965rem;
+      line-height: 1.7;
+    }
+    .prose p { margin-bottom: 1rem; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose h1, .prose h2, .prose h3 {
+      color: #FFFFFF;
+      font-weight: 600;
+      margin-top: 1.35rem;
+      margin-bottom: 0.6rem;
+    }
+    .prose h1 { font-size: 1.35rem; }
+    .prose h2 { font-size: 1.15rem; }
+    .prose h3 { font-size: 1.02rem; }
+    .prose ul, .prose ol { margin: 0.6rem 0 1rem 1.4rem; }
+    .prose ul { list-style-type: disc; }
+    .prose ol { list-style-type: decimal; }
+    .prose li { margin-bottom: 0.35rem; }
+    .prose strong { color: #FFFFFF; font-weight: 600; }
+    .prose a { color: #60A5FA; text-decoration: underline; text-underline-offset: 2px; }
     .prose pre {
-      background: #0D0D14;
-      border: 1px solid #252538;
+      background: #0D0D0D;
+      border: 1px solid #303030;
       border-radius: 0.75rem;
       padding: 0;
-      margin: 0.85rem 0;
+      margin: 1rem 0;
       overflow: hidden;
     }
     .prose code:not(pre code) {
-      background: #1C1C2B;
-      color: #00F5D4;
+      background: #2F2F2F;
+      color: #F3F4F6;
       padding: 0.15rem 0.4rem;
       border-radius: 0.375rem;
       font-size: 0.85em;
       font-family: 'JetBrains Mono', monospace;
     }
-    .prose p { margin-bottom: 0.75rem; line-height: 1.65; }
-    .prose p:last-child { margin-bottom: 0; }
-    .prose ul, .prose ol { margin: 0.5rem 0 0.75rem 1.25rem; }
-    .prose ul { list-style-type: disc; }
-    .prose ol { list-style-type: decimal; }
-    .prose li { margin-bottom: 0.3rem; }
-    .prose a { color: #00F5D4; text-decoration: underline; }
-    .prose table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.875rem; }
-    .prose th, .prose td { border: 1px solid #252538; padding: 0.5rem 0.75rem; text-align: left; }
-    .prose th { background: #181824; font-weight: 600; }
+    .prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.875rem;
+    }
+    .prose th, .prose td {
+      border: 1px solid #383838;
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+    }
+    .prose th {
+      background: #2A2A2A;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
     .prose blockquote {
-      border-left: 3px solid #9D4EDD;
-      padding-left: 0.85rem;
-      color: #9CA3AF;
-      margin: 0.75rem 0;
+      border-left: 3px solid #525252;
+      padding-left: 0.9rem;
+      color: #B4B4B4;
+      margin: 0.85rem 0;
     }
 
     @keyframes pulse-ring {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      70% { transform: scale(1.1); opacity: 0; }
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.15); opacity: 0; }
       100% { transform: scale(0.95); opacity: 0; }
     }
     .recording-ring::before {
       content: '';
       position: absolute;
-      inset: -4px;
+      inset: -3px;
       border-radius: 9999px;
       border: 2px solid #ef4444;
       animation: pulse-ring 1.4s infinite;
     }
   </style>
 </head>
-<body class="h-[100dvh] flex overflow-hidden selection:bg-neonViolet/30 selection:text-white">
+<body class="h-[100dvh] flex overflow-hidden selection:bg-white/20 selection:text-white">
 
   <!-- Mobile Sidebar Backdrop -->
-  <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
 
-  <!-- Sidebar -->
-  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-surface border-r border-borderDark flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
-    <!-- Brand Header -->
-    <div class="p-4 border-b border-borderDark flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="relative w-9 h-9 rounded-xl overflow-hidden bg-elevated border border-neonViolet/40 flex items-center justify-center shrink-0 asta-glow">
-          <img src="icon-192.png" alt="Asta Pro" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-          <svg class="hidden w-5 h-5 text-electricCyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
-            <path d="M12 8l-3 8h6l-3-8z"/>
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <span class="font-bold text-base tracking-tight text-white">ASTA</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-neonViolet/20 text-purple-300 border border-neonViolet/40">PRO</span>
-          </div>
-          <p class="text-[11px] text-gray-400">Universal AI Workspace</p>
-        </div>
-      </div>
-      <button onclick="toggleSidebar()" class="lg:hidden p-1.5 text-gray-400 hover:text-white rounded-lg">
-        <i data-lucide="x" class="w-5 h-5"></i>
+  <!-- Left Sidebar -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[260px] bg-gptSidebar flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+    <!-- Top Sidebar Actions -->
+    <div class="h-14 px-3 flex items-center justify-between">
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition" title="Close sidebar">
+        <i data-lucide="panel-left-close" class="w-5 h-5"></i>
+      </button>
+      <button onclick="createNewChat()" class="flex-1 lg:flex-none flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-sm font-medium text-gray-200 hover:bg-gptHover transition w-full cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <img src="icon-192.png" alt="Asta" class="w-6 h-6 rounded-full object-cover bg-black border border-white/15" onerror="this.style.display='none'" />
+          <span>New chat</span>
+        </span>
+        <i data-lucide="square-pen" class="w-4 h-4 text-gptMuted"></i>
       </button>
     </div>
 
-    <!-- New Chat & Search -->
-    <div class="p-3 space-y-2.5">
-      <button onclick="createNewChat()" class="w-full py-2.5 px-3.5 rounded-xl asta-gradient-bg text-white font-medium text-sm flex items-center justify-center gap-2 hover:opacity-95 transition shadow-lg shadow-purple-950/40 cursor-pointer">
-        <i data-lucide="plus" class="w-4 h-4"></i>
-        New Chat
-      </button>
+    <!-- Search Input -->
+    <div class="px-3 pb-2">
       <div class="relative">
-        <i data-lucide="search" class="w-3.5 h-3.5 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-        <input id="chat-search" type="text" oninput="renderChatList()" placeholder="Search conversations..." class="w-full bg-elevated border border-borderDark rounded-lg pl-8 pr-3 py-1.5 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-neonViolet" />
+        <i data-lucide="search" class="w-3.5 h-3.5 text-gptMuted absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="chat-search" type="text" oninput="renderChatList()" placeholder="Search chats" class="w-full bg-transparent hover:bg-gptHover/60 focus:bg-gptComposer border border-transparent focus:border-gptBorder rounded-lg pl-8 pr-3 py-1.5 text-xs text-gray-200 placeholder-gptMuted focus:outline-none transition" />
       </div>
     </div>
 
-    <!-- Chat History List -->
-    <div id="chat-list" class="flex-1 overflow-y-auto px-2.5 space-y-1"></div>
+    <!-- Conversation History -->
+    <div class="px-3 pt-2 pb-1">
+      <span class="text-[11px] font-medium text-gptMuted px-2">Chats</span>
+    </div>
+    <div id="chat-list" class="flex-1 overflow-y-auto px-2 space-y-0.5"></div>
 
-    <!-- Sidebar Footer Controls -->
-    <div class="p-3 border-t border-borderDark space-y-1.5 text-xs">
-      <button onclick="openModal('memory-modal')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-gray-300 hover:bg-elevated transition">
-        <span class="flex items-center gap-2"><i data-lucide="brain" class="w-4 h-4 text-neonViolet"></i> Memory & Persona</span>
-        <span id="memory-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-elevated text-gray-400">0</span>
+    <!-- Bottom Utility Menu -->
+    <div class="p-2 border-t border-white/10 space-y-0.5 text-xs">
+      <button onclick="openModal('memory-modal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-gray-300 hover:bg-gptHover transition cursor-pointer">
+        <span class="flex items-center gap-2.5"><i data-lucide="brain" class="w-4 h-4 text-gptMuted"></i> Custom instructions</span>
+        <span id="memory-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 text-gray-300">0</span>
       </button>
-      <button onclick="exportCurrentChat()" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-elevated transition">
-        <i data-lucide="download" class="w-4 h-4 text-electricCyan"></i> Export Chat (.md)
+      <button onclick="exportCurrentChat()" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-gray-300 hover:bg-gptHover transition cursor-pointer">
+        <i data-lucide="download" class="w-4 h-4 text-gptMuted"></i> Export Markdown
       </button>
-      <button onclick="openModal('settings-modal')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-gray-300 hover:bg-elevated transition">
-        <span class="flex items-center gap-2"><i data-lucide="sliders" class="w-4 h-4 text-solarGold"></i> API & Model Config</span>
-        <span id="connection-dot" class="w-2 h-2 rounded-full bg-electricCyan" title="Connected"></span>
+      <button onclick="openModal('settings-modal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-gray-300 hover:bg-gptHover transition cursor-pointer">
+        <span class="flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4 text-gptMuted"></i> API & Settings</span>
+        <span id="connection-dot" class="w-2 h-2 rounded-full bg-emerald-400" title="Connected"></span>
       </button>
     </div>
   </aside>
 
   <!-- Main Workspace -->
-  <div class="flex-1 flex flex-col min-w-0 relative">
+  <div class="flex-1 flex flex-col min-w-0 bg-gptMain relative">
 
-    <!-- Top Header Bar -->
-    <header class="h-14 border-b border-borderDark bg-obsidian/80 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 z-20">
-      <div class="flex items-center gap-2 min-w-0">
-        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-gray-400 hover:text-white hover:bg-elevated">
-          <i data-lucide="menu" class="w-5 h-5"></i>
+    <!-- Minimal Top Header -->
+    <header class="h-14 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition" title="Open sidebar">
+          <i data-lucide="panel-left" class="w-5 h-5"></i>
         </button>
 
-        <!-- Model Selector Pill -->
+        <!-- Clean ChatGPT-style Model Dropdown -->
         <div class="relative flex items-center">
-          <select id="model-select" onchange="onModelChange()" class="appearance-none bg-elevated hover:bg-borderDark/70 border border-borderDark text-gray-100 text-xs sm:text-sm font-medium rounded-xl pl-3 pr-8 py-1.5 focus:outline-none focus:border-neonViolet cursor-pointer max-w-[190px] sm:max-w-[280px] truncate">
-            <option value="nvidia/nemotron-3-ultra-550b-a55b:free">Nemotron 3 Ultra 550B (Free)</option>
-            <option value="openrouter/auto">OpenRouter Auto (:free)</option>
-            <option value="google/gemini-2.0-flash-exp:free">Gemini 2.0 Flash (Free)</option>
-            <option value="deepseek/deepseek-r1:free">DeepSeek R1 Reasoning (Free)</option>
-            <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Free)</option>
-            <option value="qwen/qwen-2.5-coder-32b-instruct:free">Qwen 2.5 Coder 32B (Free)</option>
-            <option value="custom">Custom Model ID...</option>
+          <select id="model-select" onchange="onModelChange()" class="appearance-none bg-transparent hover:bg-gptComposer text-gray-100 text-sm sm:text-[15px] font-semibold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none cursor-pointer max-w-[210px] sm:max-w-[300px] truncate transition">
+            <option value="nvidia/nemotron-3-ultra-550b-a55b:free" class="bg-gptComposer text-white">Asta Pro · Nemotron 3 Ultra</option>
+            <option value="openrouter/auto" class="bg-gptComposer text-white">Asta Auto (:free)</option>
+            <option value="google/gemini-2.0-flash-exp:free" class="bg-gptComposer text-white">Gemini 2.0 Flash</option>
+            <option value="deepseek/deepseek-r1:free" class="bg-gptComposer text-white">DeepSeek R1 Reasoning</option>
+            <option value="meta-llama/llama-3.3-70b-instruct:free" class="bg-gptComposer text-white">Llama 3.3 70B</option>
+            <option value="qwen/qwen-2.5-coder-32b-instruct:free" class="bg-gptComposer text-white">Qwen 2.5 Coder 32B</option>
+            <option value="custom" class="bg-gptComposer text-white">Custom Model ID...</option>
           </select>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-2.5 pointer-events-none"></i>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-gptMuted absolute right-2 pointer-events-none"></i>
         </div>
-
-        <!-- Mode Status Pill -->
-        <span id="provider-pill" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-electricCyan/10 text-electricCyan border border-electricCyan/25">
-          <span class="w-1.5 h-1.5 rounded-full bg-electricCyan animate-pulse"></span>
-          Keyless Proxy Active
-        </span>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Native PWA Install Button (Appears automatically on supported browsers) -->
-        <button id="install-app-btn" onclick="triggerInstallApp()" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-neonViolet/20 hover:bg-neonViolet/30 text-purple-200 border border-neonViolet/40 text-xs font-medium transition cursor-pointer">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-          <span>Install App</span>
+      <div class="flex items-center gap-1.5">
+        <!-- Native PWA Install Pill -->
+        <button id="install-app-btn" onclick="triggerInstallApp()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-black hover:bg-gray-200 text-xs font-medium transition cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Install</span>
         </button>
 
-        <!-- Toggle Canvas Preview -->
-        <button onclick="toggleCanvas()" id="canvas-toggle-btn" class="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-elevated border border-transparent hover:border-borderDark transition" title="Toggle Code Canvas">
-          <i data-lucide="code-2" class="w-4 h-4"></i>
+        <!-- Canvas Drawer Button -->
+        <button onclick="toggleCanvas()" id="canvas-toggle-btn" class="p-2 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Toggle Canvas">
+          <i data-lucide="panel-right" class="w-4 h-4"></i>
         </button>
 
-        <!-- Quick API Config -->
-        <button onclick="openModal('settings-modal')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-elevated hover:bg-borderDark text-gray-200 border border-borderDark text-xs font-medium transition cursor-pointer">
-          <i data-lucide="key-round" class="w-3.5 h-3.5 text-solarGold"></i>
-          <span class="hidden sm:inline">API Config</span>
+        <!-- Subtle Status / Key Button -->
+        <button onclick="openModal('settings-modal')" id="provider-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="API Configuration">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span class="hidden sm:inline">Proxy</span>
         </button>
       </div>
     </header>
 
-    <!-- Main Split Body (Chat + Optional Canvas Drawer) -->
+    <!-- Main Split Area -->
     <div class="flex-1 flex overflow-hidden">
 
-      <!-- Chat Area -->
+      <!-- Chat Column -->
       <div class="flex-1 flex flex-col min-w-0">
-        <div id="messages-container" class="flex-1 overflow-y-auto px-3 sm:px-6 py-6 space-y-6">
-          <!-- Welcome Hero Screen -->
-          <div id="welcome-screen" class="max-w-2xl mx-auto pt-6 sm:pt-12 text-center space-y-6">
-            <div class="w-20 h-20 mx-auto rounded-2xl overflow-hidden bg-elevated border border-neonViolet/50 asta-glow flex items-center justify-center">
-              <img src="icon-192.png" alt="Asta Pro Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-              <i data-lucide="sparkles" class="hidden w-10 h-10 text-electricCyan"></i>
-            </div>
+        <div id="messages-container" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-6"></div>
 
-            <div class="space-y-2">
-              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
-                Welcome to <span class="asta-gradient-text">Asta Pro</span>
-              </h1>
-              <p class="text-sm text-gray-400 max-w-md mx-auto">
-                Universal AI with keyless instant access, live web search, deep reasoning, vision analysis, and interactive code canvas.
-              </p>
-            </div>
-
-            <!-- Quick Starter Prompts -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left max-w-xl mx-auto pt-2">
-              <button onclick="useStarterPrompt('Build a sleek interactive Pomodoro timer with neon dark mode in a single HTML file.')" class="p-3.5 rounded-xl bg-surface hover:bg-elevated border border-borderDark hover:border-neonViolet/50 transition group cursor-pointer">
-                <div class="flex items-center gap-2 text-xs font-semibold text-purple-300 mb-1">
-                  <i data-lucide="code" class="w-3.5 h-3.5"></i> Build Interactive App
-                </div>
-                <p class="text-xs text-gray-400 group-hover:text-gray-200">Create a neon Pomodoro timer and preview it live in Canvas</p>
-              </button>
-
-              <button onclick="useStarterPrompt('Search the web for the latest breakthroughs in open-source AI models and summarize the top 3.', true)" class="p-3.5 rounded-xl bg-surface hover:bg-elevated border border-borderDark hover:border-electricCyan/50 transition group cursor-pointer">
-                <div class="flex items-center gap-2 text-xs font-semibold text-electricCyan mb-1">
-                  <i data-lucide="globe" class="w-3.5 h-3.5"></i> Live Web Research
-                </div>
-                <p class="text-xs text-gray-400 group-hover:text-gray-200">Search real-time web results and synthesize key takeaways</p>
-              </button>
-
-              <button onclick="useStarterPrompt('Explain quantum entanglement intuitively using an everyday analogy, then give the mathematical state vector.')" class="p-3.5 rounded-xl bg-surface hover:bg-elevated border border-borderDark hover:border-solarGold/50 transition group cursor-pointer">
-                <div class="flex items-center gap-2 text-xs font-semibold text-solarGold mb-1">
-                  <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Deep Reasoning
-                </div>
-                <p class="text-xs text-gray-400 group-hover:text-gray-200">Break down complex physics or math step-by-step</p>
-              </button>
-
-              <button onclick="useStarterPrompt('Help me draft a crisp, high-converting launch announcement for my new AI web app.')" class="p-3.5 rounded-xl bg-surface hover:bg-elevated border border-borderDark hover:border-neonViolet/50 transition group cursor-pointer">
-                <div class="flex items-center gap-2 text-xs font-semibold text-pink-300 mb-1">
-                  <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Creative & Strategy
-                </div>
-                <p class="text-xs text-gray-400 group-hover:text-gray-200">Write launch posts, emails, or structured project plans</p>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom Composer Bar (Mobile Safe-Area Padded) -->
-        <div class="px-3 sm:px-6 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-obsidian via-obsidian to-transparent shrink-0">
+        <!-- Floating Pill Composer -->
+        <div class="px-3 sm:px-6 pt-2 pb-[calc(0.85rem+env(safe-area-inset-bottom))] shrink-0">
           <div class="max-w-3xl mx-auto">
-            <!-- Attachment Preview Strip -->
-            <div id="attachment-preview" class="hidden flex-wrap gap-2 mb-2 p-2 rounded-xl bg-surface border border-borderDark"></div>
+            <!-- Attachment Chips -->
+            <div id="attachment-preview" class="hidden flex-wrap gap-2 mb-2 px-1"></div>
 
-            <!-- Input Container -->
-            <div class="bg-surface border border-borderDark focus-within:border-neonViolet/70 rounded-2xl p-2 shadow-xl transition">
+            <!-- Rounded GPT Composer Box -->
+            <div class="bg-gptComposer border border-white/10 focus-within:border-white/25 rounded-[26px] px-3.5 py-2.5 shadow-lg transition">
               <textarea
                 id="prompt-input"
                 rows="1"
-                placeholder="Ask Asta Pro anything..."
+                placeholder="Ask anything"
                 onkeydown="handleInputKeydown(event)"
                 oninput="autoResizeTextarea(this)"
-                class="w-full bg-transparent text-sm sm:text-[15px] text-gray-100 placeholder-gray-500 px-2.5 py-1.5 resize-none focus:outline-none max-h-44"
+                class="w-full bg-transparent text-[15px] text-gray-100 placeholder-gptMuted px-1.5 py-1 resize-none focus:outline-none max-h-48 leading-relaxed"
               ></textarea>
 
-              <!-- Toolbar Row -->
-              <div class="flex items-center justify-between pt-1.5 px-1">
-                <div class="flex items-center gap-1 sm:gap-1.5">
-                  <!-- File / Image Upload -->
+              <!-- Composer Action Bar -->
+              <div class="flex items-center justify-between pt-1.5">
+                <div class="flex items-center gap-1">
+                  <!-- Attach -->
                   <input type="file" id="file-input" class="hidden" multiple accept="image/*,.txt,.md,.json,.js,.py,.html,.css,.csv" onchange="handleFileSelect(event)" />
-                  <button onclick="document.getElementById('file-input').click()" class="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-elevated transition cursor-pointer" title="Attach Image or Code File">
+                  <button onclick="document.getElementById('file-input').click()" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Attach files">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                   </button>
 
-                  <!-- Web Search Toggle -->
-                  <button id="toggle-search" onclick="toggleFeature('search')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-elevated/60 text-gray-400 hover:text-white border border-transparent transition cursor-pointer" title="Toggle Live Web Search">
+                  <!-- Search Pill -->
+                  <button id="toggle-search" onclick="toggleFeature('search')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition cursor-pointer" title="Search the web">
                     <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">Search</span>
+                    <span>Search</span>
                   </button>
 
-                  <!-- Deep Think Toggle -->
-                  <button id="toggle-think" onclick="toggleFeature('think')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-elevated/60 text-gray-400 hover:text-white border border-transparent transition cursor-pointer" title="Toggle Deep Reasoning Prompt">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">Deep Think</span>
+                  <!-- Reason Pill -->
+                  <button id="toggle-think" onclick="toggleFeature('think')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition cursor-pointer" title="Deep reasoning">
+                    <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                    <span>Reason</span>
                   </button>
                 </div>
 
                 <div class="flex items-center gap-1.5">
                   <!-- Voice Dictation -->
-                  <button id="mic-btn" onclick="toggleVoiceInput()" class="relative p-2 rounded-xl text-gray-400 hover:text-white hover:bg-elevated transition cursor-pointer" title="Voice Input">
+                  <button id="mic-btn" onclick="toggleVoiceInput()" class="relative w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Dictate">
                     <i data-lucide="mic" class="w-4 h-4"></i>
                   </button>
 
-                  <!-- Send / Stop Button -->
-                  <button id="send-btn" onclick="handleSendOrStop()" class="w-9 h-9 rounded-xl asta-gradient-bg text-white flex items-center justify-center hover:opacity-90 transition shadow-md cursor-pointer" title="Send Message">
-                    <i id="send-icon" data-lucide="arrow-up" class="w-4 h-4"></i>
+                  <!-- High-Contrast White Send Button -->
+                  <button id="send-btn" onclick="handleSendOrStop()" class="w-8 h-8 rounded-full bg-white text-black hover:bg-gray-200 flex items-center justify-center transition cursor-pointer" title="Send message">
+                    <i id="send-icon" data-lucide="arrow-up" class="w-4 h-4 stroke-[2.5]"></i>
                   </button>
                 </div>
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-[11px] text-gray-500 mt-1.5 px-1">
-              <span>Free keyless mode via Cloudflare Proxy • Enter your own key anytime</span>
-              <span id="token-estimate">~0 tokens</span>
-            </div>
+            <p class="text-center text-[11px] text-gptMuted mt-2">
+              Asta Pro can make mistakes. Verify important info.
+            </p>
           </div>
         </div>
       </div>
 
-      <!-- Live Code Canvas Drawer -->
-      <aside id="canvas-panel" class="hidden w-full md:w-[46%] lg:w-[45%] border-l border-borderDark bg-surface flex-col z-20 fixed md:static inset-0">
-        <div class="h-12 px-4 border-b border-borderDark flex items-center justify-between bg-elevated/60">
+      <!-- Clean Side Canvas Drawer -->
+      <aside id="canvas-panel" class="hidden w-full md:w-[48%] lg:w-[46%] border-l border-white/10 bg-gptSidebar flex-col z-20 fixed md:static inset-0">
+        <div class="h-12 px-4 border-b border-white/10 flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <i data-lucide="layout" class="w-4 h-4 text-electricCyan"></i>
-            <span class="text-xs font-semibold text-white">Asta Live Canvas</span>
+            <i data-lucide="file-code-2" class="w-4 h-4 text-gray-300"></i>
+            <span class="text-xs font-medium text-gray-200">Canvas</span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="switchCanvasTab('preview')" id="tab-preview" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-neonViolet/25 text-purple-200 border border-neonViolet/40">Preview</button>
-            <button onclick="switchCanvasTab('code')" id="tab-code" class="px-2.5 py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white">Code</button>
-            <button onclick="copyCanvasCode()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-elevated" title="Copy Code">
+          <div class="flex items-center gap-1">
+            <button onclick="switchCanvasTab('preview')" id="tab-preview" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white/15 text-white">Preview</button>
+            <button onclick="switchCanvasTab('code')" id="tab-code" class="px-2.5 py-1 rounded-md text-xs font-medium text-gptMuted hover:text-white">Code</button>
+            <button onclick="copyCanvasCode()" class="p-1.5 rounded-md text-gptMuted hover:text-white hover:bg-white/10" title="Copy code">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
             </button>
-            <button onclick="toggleCanvas(false)" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-elevated" title="Close Canvas">
+            <button onclick="toggleCanvas(false)" class="p-1.5 rounded-md text-gptMuted hover:text-white hover:bg-white/10" title="Close">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
         <div class="flex-1 relative bg-white overflow-hidden">
           <iframe id="canvas-iframe" sandbox="allow-scripts allow-modals" class="w-full h-full border-none"></iframe>
-          <pre id="canvas-code-view" class="hidden w-full h-full bg-obsidian text-gray-200 p-4 text-xs font-mono overflow-auto m-0"></pre>
+          <pre id="canvas-code-view" class="hidden w-full h-full bg-[#0D0D0D] text-gray-200 p-4 text-xs font-mono overflow-auto m-0"></pre>
         </div>
       </aside>
     </div>
   </div>
 
-  <!-- First-Time Visitor Welcome Modal -->
-  <div id="welcome-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-surface border border-borderDark rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl asta-glow">
-      <div class="flex items-center gap-3.5">
-        <img src="icon-192.png" alt="Asta Pro" class="w-12 h-12 rounded-xl border border-neonViolet/40 object-cover" onerror="this.style.display='none'" />
-        <div>
-          <h2 class="text-lg font-bold text-white">Welcome to Asta Pro</h2>
-          <p class="text-xs text-electricCyan font-medium">Instant Free AI • No Sign-Up Required</p>
-        </div>
-      </div>
-
-      <div class="space-y-3 text-xs text-gray-300 leading-relaxed">
-        <p>
-          You can start chatting immediately using our <strong class="text-white">built-in keyless AI proxy</strong> powered by OpenRouter's free frontier models.
-        </p>
-        <div class="p-3 rounded-xl bg-elevated border border-borderDark space-y-1.5">
-          <p class="font-semibold text-gray-200">Want higher rate limits or custom models?</p>
-          <p class="text-gray-400">
-            Click <strong class="text-solarGold">API Config</strong> anytime to paste your own free key from
-            <a href="https://openrouter.ai/keys" target="_blank" class="text-electricCyan underline">OpenRouter</a> or
-            <a href="https://aistudio.google.com/apikey" target="_blank" class="text-electricCyan underline">Google AI Studio</a>. Keys stay 100% private in your browser.
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button onclick="dismissWelcomeModal(true)" class="px-3.5 py-2 rounded-xl bg-elevated hover:bg-borderDark text-gray-200 text-xs font-medium cursor-pointer">
-          Add My Own Key
-        </button>
-        <button onclick="dismissWelcomeModal(false)" class="px-4 py-2 rounded-xl asta-gradient-bg text-white text-xs font-semibold hover:opacity-95 cursor-pointer">
-          Start Chatting Free
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Settings & API Config Modal -->
-  <div id="settings-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-surface border border-borderDark rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-borderDark pb-3">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="sliders" class="w-4 h-4 text-solarGold"></i> API & Endpoint Configuration
-        </h3>
-        <button onclick="closeModal('settings-modal')" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-
-      <div class="space-y-3.5 text-xs">
-        <div>
-          <label class="block text-gray-300 font-medium mb-1">Provider Mode</label>
-          <select id="provider-select" onchange="onProviderSelectChange()" class="w-full bg-elevated border border-borderDark rounded-xl px-3 py-2 text-gray-100 focus:outline-none focus:border-neonViolet">
-            <option value="proxy">Asta Keyless Cloudflare Proxy (Default — No Key Needed)</option>
-            <option value="openrouter">OpenRouter (Custom API Key)</option>
-            <option value="gemini">Google Gemini API (Custom API Key)</option>
-            <option value="custom">Custom OpenAI-Compatible Endpoint</option>
-          </select>
-        </div>
-
-        <div id="endpoint-group">
-          <label class="block text-gray-300 font-medium mb-1">Endpoint URL</label>
-          <input id="endpoint-input" type="text" class="w-full bg-elevated border border-borderDark rounded-xl px-3 py-2 text-gray-200 font-mono text-[11px] focus:outline-none focus:border-neonViolet" />
-        </div>
-
-        <div id="apikey-group">
-          <label class="block text-gray-300 font-medium mb-1">API Key <span class="text-gray-500">(Stored locally in your browser)</span></label>
-          <input id="apikey-input" type="password" placeholder="Leave blank when using Keyless Proxy..." class="w-full bg-elevated border border-borderDark rounded-xl px-3 py-2 text-gray-200 font-mono focus:outline-none focus:border-neonViolet" />
-        </div>
-
-        <div>
-          <label class="block text-gray-300 font-medium mb-1">Custom Model ID <span class="text-gray-500">(Optional override)</span></label>
-          <input id="custom-model-input" type="text" placeholder="e.g., nvidia/nemotron-3-ultra-550b-a55b:free" class="w-full bg-elevated border border-borderDark rounded-xl px-3 py-2 text-gray-200 font-mono focus:outline-none focus:border-neonViolet" />
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between pt-3 border-t border-borderDark">
-        <button onclick="resetToDefaultProxy()" class="text-xs text-electricCyan hover:underline cursor-pointer">Reset to Keyless Proxy</button>
-        <div class="flex gap-2">
-          <button onclick="closeModal('settings-modal')" class="px-3.5 py-2 rounded-xl bg-elevated text-gray-300 text-xs font-medium cursor-pointer">Cancel</button>
-          <button onclick="saveSettings()" class="px-4 py-2 rounded-xl asta-gradient-bg text-white text-xs font-semibold cursor-pointer">Save Settings</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Memory & System Persona Modal -->
-  <div id="memory-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-surface border border-borderDark rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-borderDark pb-3">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="brain" class="w-4 h-4 text-neonViolet"></i> Cross-Session Memory & Persona
-        </h3>
-        <button onclick="closeModal('memory-modal')" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <h3 class="text-sm font-semibold text-white">API & Model Settings</h3>
+        <button onclick="closeModal('settings-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block text-gray-300 font-medium mb-1">Custom System Instructions</label>
-          <textarea id="system-prompt-input" rows="3" placeholder="e.g., Be concise, direct, and format code cleanly." class="w-full bg-elevated border border-borderDark rounded-xl p-2.5 text-gray-200 focus:outline-none focus:border-neonViolet"></textarea>
+          <label class="block text-gray-300 mb-1">Connection Mode</label>
+          <select id="provider-select" onchange="onProviderSelectChange()" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none">
+            <option value="proxy">Built-in Free Proxy (No Key Required)</option>
+            <option value="openrouter">OpenRouter (Custom Key)</option>
+            <option value="gemini">Google Gemini API (Custom Key)</option>
+            <option value="custom">Custom OpenAI-Compatible Endpoint</option>
+          </select>
         </div>
+
         <div>
-          <label class="block text-gray-300 font-medium mb-1">Saved Facts & Context (Included across all chats)</label>
-          <textarea id="memory-notes-input" rows="4" placeholder="Add facts you want Asta Pro to remember (one per line)..." class="w-full bg-elevated border border-borderDark rounded-xl p-2.5 text-gray-200 focus:outline-none focus:border-neonViolet"></textarea>
+          <label class="block text-gray-300 mb-1">Endpoint URL</label>
+          <input id="endpoint-input" type="text" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-200 font-mono text-[11px] focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-gray-300 mb-1">API Key <span class="text-gptMuted">(Optional — stored locally)</span></label>
+          <input id="apikey-input" type="password" placeholder="Leave blank for free proxy..." class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-200 font-mono focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-gray-300 mb-1">Custom Model ID</label>
+          <input id="custom-model-input" type="text" placeholder="e.g., nvidia/nemotron-3-ultra-550b-a55b:free" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-200 font-mono focus:outline-none" />
         </div>
       </div>
 
-      <div class="flex justify-end gap-2 pt-2 border-t border-borderDark">
-        <button onclick="closeModal('memory-modal')" class="px-3.5 py-2 rounded-xl bg-elevated text-gray-300 text-xs font-medium cursor-pointer">Cancel</button>
-        <button onclick="saveMemory()" class="px-4 py-2 rounded-xl asta-gradient-bg text-white text-xs font-semibold cursor-pointer">Save Memory</button>
+      <div class="flex items-center justify-between pt-3 border-t border-white/10">
+        <button onclick="resetToDefaultProxy()" class="text-xs text-gray-300 hover:text-white underline cursor-pointer">Reset default</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('settings-modal')" class="px-3.5 py-1.5 rounded-full bg-white/10 text-gray-200 text-xs font-medium cursor-pointer">Cancel</button>
+          <button onclick="saveSettings()" class="px-4 py-1.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-gray-200 cursor-pointer">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Instructions & Memory Modal -->
+  <div id="memory-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <h3 class="text-sm font-semibold text-white">Custom Instructions & Memory</h3>
+        <button onclick="closeModal('memory-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-gray-300 mb-1">How would you like Asta Pro to respond?</label>
+          <textarea id="system-prompt-input" rows="3" class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-200 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-gray-300 mb-1">Saved Memory Notes</label>
+          <textarea id="memory-notes-input" rows="4" placeholder="Add facts to remember across chats..." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-200 focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+        <button onclick="closeModal('memory-modal')" class="px-3.5 py-1.5 rounded-full bg-white/10 text-gray-200 text-xs font-medium cursor-pointer">Cancel</button>
+        <button onclick="saveMemory()" class="px-4 py-1.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-gray-200 cursor-pointer">Save</button>
       </div>
     </div>
   </div>
@@ -509,7 +422,7 @@
         customModel: ''
       },
       memory: JSON.parse(localStorage.getItem('asta_memory') || 'null') || {
-        systemPrompt: 'You are Asta Pro, a sharp, helpful, and highly capable AI assistant. Format responses cleanly with Markdown.',
+        systemPrompt: 'You are Asta Pro, a helpful, concise, and intelligent AI assistant. Use clean Markdown formatting.',
         notes: ''
       },
       features: { search: false, think: false },
@@ -519,7 +432,6 @@
       latestCanvasCode: ''
     };
 
-    // Configure Marked + Highlight.js
     marked.setOptions({
       breaks: true,
       gfm: true,
@@ -532,7 +444,7 @@
     });
 
     // ==========================================
-    // 2. INITIALIZATION & PWA REGISTRATION
+    // 2. INITIALIZATION & PWA SETUP
     // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
@@ -545,20 +457,14 @@
       } else {
         renderMessages();
       }
-
-      if (!localStorage.getItem('asta_welcomed')) {
-        openModal('welcome-modal');
-      }
     });
 
-    // Service Worker Registration
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    // Native PWA Install Prompt Handler
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -583,7 +489,7 @@
     }
 
     // ==========================================
-    // 3. CHAT & STORAGE MANAGEMENT
+    // 3. CHAT HISTORY MANAGEMENT
     // ==========================================
     function persistChats() {
       localStorage.setItem('asta_chats', JSON.stringify(state.chats));
@@ -631,16 +537,16 @@
       const filtered = state.chats.filter(c => c.title.toLowerCase().includes(query));
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">No conversations yet</p>`;
+        listEl.innerHTML = `<p class="text-xs text-gptMuted px-3 py-4">No chats yet</p>`;
         return;
       }
 
       listEl.innerHTML = filtered.map(chat => {
         const active = chat.id === state.currentChatId;
         return `
-          <div onclick="loadChat('${chat.id}')" class="group flex items-center justify-between px-3 py-2 rounded-xl text-xs cursor-pointer transition ${active ? 'bg-elevated text-white border border-neonViolet/40' : 'text-gray-400 hover:bg-elevated/60 hover:text-gray-200'}">
+          <div onclick="loadChat('${chat.id}')" class="group flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] cursor-pointer transition ${active ? 'bg-gptHover text-white font-medium' : 'text-gray-300 hover:bg-gptHover/70'}">
             <span class="truncate pr-2">${escapeHtml(chat.title)}</span>
-            <button onclick="deleteChat('${chat.id}', event)" class="opacity-0 group-hover:opacity-100 p-1 text-gray-500 hover:text-red-400 transition" title="Delete Chat">
+            <button onclick="deleteChat('${chat.id}', event)" class="opacity-0 group-hover:opacity-100 p-1 text-gptMuted hover:text-red-400 transition" title="Delete">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
@@ -650,17 +556,38 @@
     }
 
     // ==========================================
-    // 4. MESSAGE RENDERING & CODE BLOCKS
+    // 4. MESSAGE RENDERING (CLEAN GPT STYLE)
     // ==========================================
     function renderMessages() {
       const container = document.getElementById('messages-container');
       const chat = getCurrentChat();
 
       if (!chat || chat.messages.length === 0) {
-        container.innerHTML = '';
-        container.appendChild(createWelcomeNode());
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center px-2 pb-10">
+            <div class="w-12 h-12 rounded-full overflow-hidden mb-4 border border-white/15 bg-black flex items-center justify-center">
+              <img src="icon-192.png" alt="Asta Pro" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+            </div>
+            <h1 class="text-2xl sm:text-[28px] font-semibold text-white tracking-tight mb-6">
+              What can I help with?
+            </h1>
+            <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
+              <button onclick="useStarterPrompt('Build a clean interactive Pomodoro timer in a single HTML file.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="code" class="w-3.5 h-3.5 text-emerald-400"></i> Code an app
+              </button>
+              <button onclick="useStarterPrompt('Summarize the latest open-source AI model releases.', true)" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i> Search the web
+              </button>
+              <button onclick="useStarterPrompt('Explain how transformers and attention mechanisms work simply.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-400"></i> Explain a concept
+              </button>
+              <button onclick="useStarterPrompt('Help me write a concise, professional project proposal.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="pen-line" class="w-3.5 h-3.5 text-purple-400"></i> Draft text
+              </button>
+            </div>
+          </div>
+        `;
         lucide.createIcons();
-        updateTokenEstimate([]);
         return;
       }
 
@@ -668,76 +595,38 @@
       enhanceCodeBlocks(container);
       lucide.createIcons();
       container.scrollTop = container.scrollHeight;
-      updateTokenEstimate(chat.messages);
-    }
-
-    function createWelcomeNode() {
-      const tpl = document.createElement('div');
-      tpl.id = 'welcome-screen';
-      tpl.className = 'max-w-2xl mx-auto pt-6 sm:pt-12 text-center space-y-6';
-      tpl.innerHTML = `
-        <div class="w-20 h-20 mx-auto rounded-2xl overflow-hidden bg-elevated border border-neonViolet/50 asta-glow flex items-center justify-center">
-          <img src="icon-192.png" alt="Asta Pro Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-          <i data-lucide="sparkles" class="hidden w-10 h-10 text-electricCyan"></i>
-        </div>
-        <div class="space-y-2">
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Welcome to <span class="asta-gradient-text">Asta Pro</span></h1>
-          <p class="text-sm text-gray-400 max-w-md mx-auto">Universal AI with keyless instant access, live web search, deep reasoning, vision analysis, and interactive code canvas.</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left max-w-xl mx-auto pt-2">
-          <button onclick="useStarterPrompt('Build a sleek interactive Pomodoro timer with neon dark mode in a single HTML file.')" class="p-3.5 rounded-xl bg-surface hover:bg-elevated border border-borderDark hover:border-neonViolet/50 transition group cursor-pointer">
-            <div class="flex items-center gap-2 text-xs font-semibold text-purple-300 mb-1"><i data-lucide="code" class="w-3.5 h-3.5"></i> Build Interactive App</div>
-            <p class="text-xs text-gray-400 group-hover:text-gray-200">Create a neon Pomodoro timer and preview it live in Canvas</p>
-          </button>
-          <button onclick="useStarterPrompt('Search the web for the latest breakthroughs in open-source AI models and summarize the top 3.', true)" class="p-3.5 rounded-xl bg-surface hover:bg-elevated border border-borderDark hover:border-electricCyan/50 transition group cursor-pointer">
-            <div class="flex items-center gap-2 text-xs font-semibold text-electricCyan mb-1"><i data-lucide="globe" class="w-3.5 h-3.5"></i> Live Web Research</div>
-            <p class="text-xs text-gray-400 group-hover:text-gray-200">Search real-time web results and synthesize key takeaways</p>
-          </button>
-          <button onclick="useStarterPrompt('Explain quantum entanglement intuitively using an everyday analogy, then give the mathematical state vector.')" class="p-3.5 rounded-xl bg-surface hover:bg-elevated border border-borderDark hover:border-solarGold/50 transition group cursor-pointer">
-            <div class="flex items-center gap-2 text-xs font-semibold text-solarGold mb-1"><i data-lucide="cpu" class="w-3.5 h-3.5"></i> Deep Reasoning</div>
-            <p class="text-xs text-gray-400 group-hover:text-gray-200">Break down complex physics or math step-by-step</p>
-          </button>
-          <button onclick="useStarterPrompt('Help me draft a crisp, high-converting launch announcement for my new AI web app.')" class="p-3.5 rounded-xl bg-surface hover:bg-elevated border border-borderDark hover:border-neonViolet/50 transition group cursor-pointer">
-            <div class="flex items-center gap-2 text-xs font-semibold text-pink-300 mb-1"><i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Creative & Strategy</div>
-            <p class="text-xs text-gray-400 group-hover:text-gray-200">Write launch posts, emails, or structured project plans</p>
-          </button>
-        </div>
-      `;
-      return tpl;
     }
 
     function buildMessageHTML(msg, idx) {
-      const isUser = msg.role === 'user';
-      if (isUser) {
-        const imgs = (msg.images || []).map(src => `<img src="${src}" class="max-h-48 rounded-xl border border-borderDark mb-2" />`).join('');
+      if (msg.role === 'user') {
+        const imgs = (msg.images || []).map(src => `<img src="${src}" class="max-h-52 rounded-2xl mb-2 border border-white/10" />`).join('');
         return `
           <div class="max-w-3xl mx-auto flex justify-end">
-            <div class="max-w-[85%] sm:max-w-[75%] bg-elevated border border-neonViolet/30 rounded-2xl rounded-tr-sm px-4 py-3 text-sm text-gray-100 shadow-md">
+            <div class="max-w-[82%] sm:max-w-[72%] bg-gptComposer text-gray-100 rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed">
               ${imgs}
-              <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(msg.content)}</div>
+              <div class="whitespace-pre-wrap">${escapeHtml(msg.content)}</div>
             </div>
           </div>
         `;
       }
 
-      const rendered = marked.parse(msg.content || '<span class="text-gray-500 animate-pulse">Thinking...</span>');
+      const rendered = marked.parse(msg.content || '<span class="inline-block w-2 h-4 bg-gray-400 animate-pulse rounded-xs"></span>');
       return `
-        <div class="max-w-3xl mx-auto flex items-start gap-3 group">
-          <div class="w-8 h-8 rounded-xl overflow-hidden bg-elevated border border-neonViolet/40 shrink-0 mt-0.5 flex items-center justify-center">
-            <img src="icon-192.png" alt="Asta" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-            <i data-lucide="sparkles" class="hidden w-4 h-4 text-electricCyan"></i>
+        <div class="max-w-3xl mx-auto flex items-start gap-3.5 group">
+          <div class="w-7 h-7 rounded-full overflow-hidden border border-white/15 bg-black shrink-0 mt-1 flex items-center justify-center">
+            <img src="icon-192.png" alt="Asta" class="w-full h-full object-cover" onerror="this.style.display='none'" />
           </div>
-          <div class="flex-1 min-w-0 space-y-2">
-            <div class="prose text-sm sm:text-[15px] text-gray-200 max-w-none">${rendered}</div>
-            <div class="flex items-center gap-2 opacity-80 sm:opacity-0 group-hover:opacity-100 transition pt-1">
-              <button onclick="copyMessageText(${idx})" class="flex items-center gap-1 text-[11px] text-gray-400 hover:text-white px-2 py-1 rounded-lg hover:bg-elevated cursor-pointer">
-                <i data-lucide="copy" class="w-3 h-3"></i> Copy
+          <div class="flex-1 min-w-0">
+            <div class="prose max-w-none">${rendered}</div>
+            <div class="flex items-center gap-1 mt-2 opacity-80 sm:opacity-0 group-hover:opacity-100 transition">
+              <button onclick="copyMessageText(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Copy">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               </button>
-              <button onclick="speakMessage(${idx})" class="flex items-center gap-1 text-[11px] text-gray-400 hover:text-white px-2 py-1 rounded-lg hover:bg-elevated cursor-pointer">
-                <i data-lucide="volume-2" class="w-3 h-3"></i> Read
+              <button onclick="speakMessage(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Read aloud">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               </button>
-              <button onclick="regenerateLast(${idx})" class="flex items-center gap-1 text-[11px] text-gray-400 hover:text-white px-2 py-1 rounded-lg hover:bg-elevated cursor-pointer">
-                <i data-lucide="refresh-cw" class="w-3 h-3"></i> Regenerate
+              <button onclick="regenerateLast(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Regenerate">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>
@@ -752,25 +641,25 @@
         const codeEl = pre.querySelector('code');
         const rawCode = codeEl ? codeEl.innerText : pre.innerText;
         const langMatch = (codeEl?.className || '').match(/language-(\w+)/);
-        const lang = langMatch ? langMatch[1] : 'code';
+        const lang = langMatch ? langMatch[1] : 'text';
 
         const header = document.createElement('div');
-        header.className = 'flex items-center justify-between px-3.5 py-1.5 bg-elevated border-b border-borderDark text-[11px] text-gray-400';
+        header.className = 'flex items-center justify-between px-4 py-2 bg-[#1A1A1A] text-xs text-gptMuted';
         header.innerHTML = `
-          <span class="font-mono uppercase">${escapeHtml(lang)}</span>
-          <div class="flex items-center gap-2">
-            ${['html', 'htm', 'svg'].includes(lang.toLowerCase()) ? `<button class="open-canvas-btn text-electricCyan hover:underline font-medium cursor-pointer">Open in Canvas</button>` : ''}
-            <button class="copy-code-btn hover:text-white cursor-pointer">Copy</button>
+          <span class="font-mono lowercase">${escapeHtml(lang)}</span>
+          <div class="flex items-center gap-3">
+            ${['html', 'htm', 'svg'].includes(lang.toLowerCase()) ? `<button class="open-canvas-btn text-gray-200 hover:text-white flex items-center gap-1 cursor-pointer">Open in Canvas</button>` : ''}
+            <button class="copy-code-btn hover:text-white flex items-center gap-1 cursor-pointer">Copy code</button>
           </div>
         `;
 
-        if (codeEl) codeEl.classList.add('block', 'p-3.5', 'overflow-x-auto', 'text-xs', 'font-mono');
+        if (codeEl) codeEl.classList.add('block', 'p-4', 'overflow-x-auto', 'text-[13px]', 'font-mono', 'leading-relaxed');
         pre.insertBefore(header, pre.firstChild);
 
         header.querySelector('.copy-code-btn').onclick = (e) => {
           navigator.clipboard.writeText(rawCode);
           e.target.textContent = 'Copied!';
-          setTimeout(() => (e.target.textContent = 'Copy'), 1500);
+          setTimeout(() => (e.target.textContent = 'Copy code'), 1500);
         };
 
         const canvasBtn = header.querySelector('.open-canvas-btn');
@@ -781,7 +670,7 @@
     }
 
     // ==========================================
-    // 5. STREAMING AI ENGINE (CLOUDFLARE PROXY + BYOK)
+    // 5. STREAMING ENGINE (CLOUDFLARE PROXY + BYOK)
     // ==========================================
     async function handleSendOrStop() {
       if (state.isGenerating) {
@@ -794,11 +683,10 @@
       const text = input.value.trim();
       if (!text && state.attachments.length === 0) return;
 
-      // Initialize chat if new
       if (!state.currentChatId) {
         const newChat = {
           id: 'chat_' + Date.now(),
-          title: text.slice(0, 42) || 'Attachment Analysis',
+          title: text.slice(0, 40) || 'New chat',
           messages: []
         };
         state.chats.unshift(newChat);
@@ -807,7 +695,7 @@
 
       const chat = getCurrentChat();
       const images = state.attachments.filter(a => a.type === 'image').map(a => a.dataUrl);
-      const textFiles = state.attachments.filter(a => a.type === 'text').map(a => `\n\n--- File: ${a.name} ---\n${a.content}`).join('');
+      const textFiles = state.attachments.filter(a => a.type === 'text').map(a => `\n\n--- ${a.name} ---\n${a.content}`).join('');
 
       chat.messages.push({
         role: 'user',
@@ -830,26 +718,23 @@
       setGenerating(true);
       state.abortController = new AbortController();
 
-      // Optional Lightweight Live Web Search via DuckDuckGo Instant Answer / Wikipedia
       let webContext = '';
       const lastUserMsg = chat.messages[chat.messages.length - 1];
       if (state.features.search && lastUserMsg?.content) {
         webContext = await fetchLiveWebContext(lastUserMsg.content);
       }
 
-      // Build System Prompt
       let systemParts = [state.memory.systemPrompt];
       if (state.memory.notes.trim()) {
-        systemParts.push(`User Persistent Memory:\n${state.memory.notes.trim()}`);
+        systemParts.push(`Saved User Context:\n${state.memory.notes.trim()}`);
       }
       if (state.features.think) {
-        systemParts.push('Deep Think Mode Enabled: Break down your reasoning carefully step-by-step before giving a clear, thorough final answer.');
+        systemParts.push('Reasoning Mode: Think carefully step-by-step before giving a clear, structured final answer.');
       }
       if (webContext) {
-        systemParts.push(`Live Web Context (Current Date: ${new Date().toDateString()}):\n${webContext}`);
+        systemParts.push(`Web Search Context (${new Date().toDateString()}):\n${webContext}`);
       }
 
-      // Add placeholder assistant message
       chat.messages.push({ role: 'assistant', content: '' });
       const assistantIdx = chat.messages.length - 1;
       renderMessages();
@@ -865,7 +750,6 @@
           await streamOpenAICompatible(chat, assistantIdx, systemParts.join('\n\n'), selectedModel);
         }
 
-        // Auto-open HTML in Canvas if generated
         const finalReply = chat.messages[assistantIdx].content;
         const htmlMatch = finalReply.match(/```html\n([\s\S]*?)```/i);
         if (htmlMatch && htmlMatch[1]) {
@@ -873,7 +757,7 @@
         }
       } catch (err) {
         if (err.name !== 'AbortError') {
-          chat.messages[assistantIdx].content = `⚠️ **Request Error:** ${err.message}\n\n*Tip: Free models occasionally hit rate limits. Click **Regenerate**, switch models in the top bar, or add your own free API key under **API Config**.*`;
+          chat.messages[assistantIdx].content = `Something went wrong (${err.message}). Try clicking **Regenerate** or switching models in the top-left menu.`;
           renderMessages();
         }
       } finally {
@@ -931,9 +815,7 @@
         if (res.status === 401 || res.status === 403) break;
       }
 
-      if (!response) {
-        throw new Error(`Upstream model unavailable (${lastErr}).`);
-      }
+      if (!response) throw new Error(lastErr || 'Model unavailable');
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -956,7 +838,7 @@
             const delta = json.choices?.[0]?.delta?.content || '';
             if (delta) {
               chat.messages[assistantIdx].content += delta;
-              updateStreamingMessageDOM(assistantIdx, chat.messages[assistantIdx].content);
+              updateStreamingMessageDOM(chat.messages[assistantIdx].content);
             }
           } catch (_) {}
         }
@@ -983,13 +865,13 @@
         })
       });
 
-      if (!res.ok) throw new Error(`Gemini API HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       chat.messages[assistantIdx].content = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response returned.';
       renderMessages();
     }
 
-    function updateStreamingMessageDOM(idx, content) {
+    function updateStreamingMessageDOM(content) {
       const container = document.getElementById('messages-container');
       const proseNodes = container.querySelectorAll('.prose');
       const target = proseNodes[proseNodes.length - 1];
@@ -1011,7 +893,7 @@
     }
 
     // ==========================================
-    // 6. UI HELPERS, CANVAS, VOICE & MODALS
+    // 6. UI CONTROLS, CANVAS, VOICE & SETTINGS
     // ==========================================
     function setGenerating(flag) {
       state.isGenerating = flag;
@@ -1024,11 +906,11 @@
       state.features[feat] = !state.features[feat];
       const btn = document.getElementById(`toggle-${feat}`);
       if (state.features[feat]) {
-        btn.classList.add('bg-neonViolet/25', 'text-purple-200', 'border-neonViolet/50');
-        btn.classList.remove('bg-elevated/60', 'text-gray-400', 'border-transparent');
+        btn.classList.add('bg-sky-500/20', 'text-sky-300', 'border-sky-400/40');
+        btn.classList.remove('text-gray-300', 'border-white/10');
       } else {
-        btn.classList.remove('bg-neonViolet/25', 'text-purple-200', 'border-neonViolet/50');
-        btn.classList.add('bg-elevated/60', 'text-gray-400', 'border-transparent');
+        btn.classList.remove('bg-sky-500/20', 'text-sky-300', 'border-sky-400/40');
+        btn.classList.add('text-gray-300', 'border-white/10');
       }
     }
 
@@ -1049,7 +931,7 @@
 
     function autoResizeTextarea(el) {
       el.style.height = 'auto';
-      el.style.height = Math.min(el.scrollHeight, 176) + 'px';
+      el.style.height = Math.min(el.scrollHeight, 192) + 'px';
     }
 
     function handleFileSelect(e) {
@@ -1083,9 +965,9 @@
       box.classList.remove('hidden');
       box.classList.add('flex');
       box.innerHTML = state.attachments.map((att, i) => `
-        <div class="flex items-center gap-2 bg-elevated border border-borderDark px-2.5 py-1 rounded-lg text-xs text-gray-200">
+        <div class="flex items-center gap-2 bg-gptComposer border border-white/15 px-3 py-1 rounded-full text-xs text-gray-200">
           <span class="truncate max-w-[140px]">${escapeHtml(att.name)}</span>
-          <button onclick="removeAttachment(${i})" class="text-gray-400 hover:text-red-400">&times;</button>
+          <button onclick="removeAttachment(${i})" class="text-gptMuted hover:text-white">&times;</button>
         </div>
       `).join('');
     }
@@ -1095,7 +977,6 @@
       renderAttachmentPreview();
     }
 
-    // Canvas Controls
     function openCodeInCanvas(code) {
       state.latestCanvasCode = code;
       document.getElementById('canvas-iframe').srcdoc = code;
@@ -1119,13 +1000,13 @@
       if (tab === 'preview') {
         iframe.classList.remove('hidden');
         codeView.classList.add('hidden');
-        btnPrev.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-neonViolet/25 text-purple-200 border border-neonViolet/40';
-        btnCode.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white';
+        btnPrev.className = 'px-2.5 py-1 rounded-md text-xs font-medium bg-white/15 text-white';
+        btnCode.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-gptMuted hover:text-white';
       } else {
         iframe.classList.add('hidden');
         codeView.classList.remove('hidden');
-        btnCode.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-neonViolet/25 text-purple-200 border border-neonViolet/40';
-        btnPrev.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-gray-400 hover:text-white';
+        btnCode.className = 'px-2.5 py-1 rounded-md text-xs font-medium bg-white/15 text-white';
+        btnPrev.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-gptMuted hover:text-white';
       }
     }
 
@@ -1133,7 +1014,6 @@
       if (state.latestCanvasCode) navigator.clipboard.writeText(state.latestCanvasCode);
     }
 
-    // Voice Input & TTS
     let recognition = null;
     function toggleVoiceInput() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1197,7 +1077,6 @@
       a.click();
     }
 
-    // Sidebar & Modals
     function toggleSidebar(force) {
       const sb = document.getElementById('sidebar');
       const bd = document.getElementById('sidebar-backdrop');
@@ -1222,13 +1101,6 @@
       el.classList.remove('flex');
     }
 
-    function dismissWelcomeModal(openConfig) {
-      localStorage.setItem('asta_welcomed', 'true');
-      closeModal('welcome-modal');
-      if (openConfig) openModal('settings-modal');
-    }
-
-    // Settings Synchronization
     function syncSettingsUI() {
       document.getElementById('provider-select').value = state.settings.provider;
       document.getElementById('endpoint-input').value = state.settings.endpoint;
@@ -1238,9 +1110,9 @@
 
       const pill = document.getElementById('provider-pill');
       if (state.settings.provider === 'proxy' || !state.settings.apiKey) {
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-electricCyan animate-pulse"></span> Keyless Proxy Active`;
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span class="hidden sm:inline">Proxy</span>`;
       } else {
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-solarGold"></span> Custom API Key`;
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span class="hidden sm:inline">Custom Key</span>`;
       }
     }
 
@@ -1292,11 +1164,6 @@
     function updateMemoryBadge() {
       const lines = state.memory.notes.split('\n').filter(Boolean).length;
       document.getElementById('memory-badge').textContent = lines;
-    }
-
-    function updateTokenEstimate(msgs) {
-      const chars = msgs.reduce((acc, m) => acc + (m.content?.length || 0), 0);
-      document.getElementById('token-estimate').textContent = `~${Math.ceil(chars / 4)} tokens`;
     }
 
     function escapeHtml(str) {
