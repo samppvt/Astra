@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Asta Pro</title>
 
-  <!-- PWA Manifest & App Icons -->
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="manifest" href="manifest.json" />
@@ -14,7 +13,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -38,7 +36,6 @@
     };
   </script>
 
-  <!-- Fonts, Markdown, Syntax Highlighting, SheetJS, KaTeX, PDF.js & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -130,9 +127,7 @@
       0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(255,255,255,0.2); }
       50% { transform: scale(1.08); box-shadow: 0 0 55px rgba(96,165,250,0.45); }
     }
-    .voice-orb {
-      animation: orb-breathe 2.4s ease-in-out infinite;
-    }
+    .voice-orb { animation: orb-breathe 2.4s ease-in-out infinite; }
 
     @keyframes spin-slow {
       0% { transform: rotate(0deg); }
@@ -160,10 +155,8 @@
 </head>
 <body class="h-[100dvh] flex overflow-hidden selection:bg-white/20 selection:text-white">
 
-  <!-- Mobile Sidebar Backdrop -->
   <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
 
-  <!-- Left Sidebar -->
   <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[260px] bg-gptSidebar flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
     <div class="h-14 px-3 flex items-center justify-between">
       <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition" title="Close sidebar">
@@ -178,7 +171,6 @@
       </button>
     </div>
 
-    <!-- Explore GPTs & Search -->
     <div class="px-2.5 pb-2 space-y-1">
       <button onclick="openModal('gpts-modal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] font-medium text-gray-200 hover:bg-gptHover transition cursor-pointer">
         <span class="flex items-center gap-2.5">
@@ -194,27 +186,24 @@
       </div>
     </div>
 
-    <!-- Chat History -->
     <div class="px-3 pt-2 pb-1">
       <span class="text-[11px] font-medium text-gptMuted px-2">Chats</span>
     </div>
     <div id="chat-list" class="flex-1 overflow-y-auto px-2 space-y-0.5"></div>
 
-    <!-- Live Environment & Weather Mini-Card -->
     <div class="mx-2.5 mb-2 p-2.5 rounded-xl bg-gptComposer/60 border border-white/10 text-[11px] space-y-1">
       <div class="flex items-center justify-between text-gray-200 font-medium">
         <span id="live-clock-display">--:--:--</span>
-        <span id="live-tz-display" class="text-[10px] text-gptMuted">UTC</span>
+        <span id="live-tz-display" class="text-[10px] text-gptMuted">Local</span>
       </div>
       <div class="flex items-center justify-between text-gptMuted">
         <span id="live-weather-display" class="truncate">Fetching local weather...</span>
-        <button onclick="refreshLiveEnvironment(true)" class="hover:text-white ml-1 shrink-0 cursor-pointer" title="Refresh GPS location & weather">
+        <button onclick="refreshLiveEnvironment(true)" class="hover:text-white ml-1 shrink-0 cursor-pointer" title="Use precise GPS location">
           <i data-lucide="locate-fixed" class="w-3 h-3"></i>
         </button>
       </div>
     </div>
 
-    <!-- Bottom Sidebar Controls -->
     <div class="p-2 border-t border-white/10 space-y-0.5 text-xs">
       <button onclick="openModal('memory-modal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-gray-300 hover:bg-gptHover transition cursor-pointer">
         <span class="flex items-center gap-2.5"><i data-lucide="brain" class="w-4 h-4 text-gptMuted"></i> Memory & Preferences</span>
@@ -230,17 +219,14 @@
     </div>
   </aside>
 
-  <!-- Main Workspace -->
   <div class="flex-1 flex flex-col min-w-0 bg-gptMain relative">
 
-    <!-- Minimal Top Header -->
     <header class="h-14 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20">
       <div class="flex items-center gap-1.5 min-w-0">
         <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition" title="Open sidebar">
           <i data-lucide="panel-left" class="w-5 h-5"></i>
         </button>
 
-        <!-- Model Dropdown -->
         <div class="relative flex items-center">
           <select id="model-select" onchange="onModelChange()" class="appearance-none bg-transparent hover:bg-gptComposer text-gray-100 text-sm sm:text-[15px] font-semibold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none cursor-pointer max-w-[205px] sm:max-w-[290px] truncate transition">
             <option value="openrouter/free" class="bg-gptComposer text-white">Asta Pro · Fast Auto (:free)</option>
@@ -254,7 +240,6 @@
           <i data-lucide="chevron-down" class="w-4 h-4 text-gptMuted absolute right-2 pointer-events-none"></i>
         </div>
 
-        <!-- Persistent Response Style Preference Selector -->
         <div class="hidden sm:flex items-center bg-gptComposer/70 border border-white/10 rounded-full p-0.5 text-[11px]" title="Saved response length preference">
           <button id="pref-short" onclick="setResponseDepth('short')" class="px-2.5 py-1 rounded-full transition cursor-pointer">⚡ Short</button>
           <button id="pref-balanced" onclick="setResponseDepth('balanced')" class="px-2.5 py-1 rounded-full transition cursor-pointer">Balanced</button>
@@ -280,19 +265,15 @@
       </div>
     </header>
 
-    <!-- Main Split Area -->
     <div class="flex-1 flex overflow-hidden">
 
-      <!-- Chat Column -->
       <div class="flex-1 flex flex-col min-w-0 relative">
         <div id="messages-container" onscroll="handleChatScroll()" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-6"></div>
 
-        <!-- Floating Jump-to-Latest Button -->
         <button id="scroll-bottom-btn" onclick="scrollToBottom(true)" class="hidden absolute bottom-36 left-1/2 -translate-x-1/2 z-10 w-8 h-8 rounded-full bg-gptComposer border border-white/15 text-gray-200 hover:text-white hover:bg-gptHover shadow-lg flex items-center justify-center transition cursor-pointer" title="Scroll to bottom">
           <i data-lucide="arrow-down" class="w-4 h-4"></i>
         </button>
 
-        <!-- Floating Pill Composer -->
         <div class="px-3 sm:px-6 pt-2 pb-[calc(0.85rem+env(safe-area-inset-bottom))] shrink-0">
           <div class="max-w-3xl mx-auto">
             <div id="attachment-preview" class="hidden flex-wrap gap-2 mb-2 px-1"></div>
@@ -359,7 +340,6 @@
         </div>
       </div>
 
-      <!-- Canvas & Python Output Drawer -->
       <aside id="canvas-panel" class="hidden w-full md:w-[48%] lg:w-[46%] border-l border-white/10 bg-gptSidebar flex-col z-20 fixed md:static inset-0">
         <div class="h-12 px-4 border-b border-white/10 flex items-center justify-between">
           <div class="flex items-center gap-2">
@@ -386,7 +366,6 @@
     </div>
   </div>
 
-  <!-- Live Hands-Free Voice Mode Overlay -->
   <div id="voice-overlay" class="fixed inset-0 z-50 bg-[#171717]/95 backdrop-blur-md hidden flex-col items-center justify-between p-8">
     <div class="w-full max-w-md flex items-center justify-between text-xs text-gptMuted">
       <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Asta Live Voice</span>
@@ -413,7 +392,6 @@
     </div>
   </div>
 
-  <!-- Explore GPTs Modal -->
   <div id="gpts-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
@@ -437,7 +415,6 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
   <div id="settings-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
@@ -482,7 +459,6 @@
     </div>
   </div>
 
-  <!-- Memory & Preferences Modal -->
   <div id="memory-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
@@ -516,7 +492,6 @@
     </div>
   </div>
 
-  <!-- Workspace Backup & Share Modal -->
   <div id="workspace-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
@@ -545,9 +520,6 @@
   </div>
 
   <script>
-    // ==========================================
-    // 1. CONFIGURATION, CRISP PERSONA & GPTS
-    // ==========================================
     const DEFAULT_PROXY_URL = 'https://astra-proxy.sampritghosh8b.workers.dev';
     const DEFAULT_MODEL = 'openrouter/free';
     const FALLBACK_MODELS = [
@@ -630,9 +602,6 @@
       }
     }
 
-    // ==========================================
-    // 2. LIVE TIMEZONES, WEATHER CARD & DEVICE CONTEXT
-    // ==========================================
     const WMO_CODES = {
       0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
       45: 'Fog', 48: 'Depositing rime fog',
@@ -747,15 +716,15 @@
       return card ? card.textSummary : null;
     }
 
-    async function fetchWeatherForCity(cityName) {
+    async function fetchWeatherForCity(cityName, isPrecise = true) {
       try {
-        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`, { signal: AbortSignal.timeout(3500) });
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`, { signal: AbortSignal.timeout(4000) });
         if (!geoRes.ok) return null;
         const geo = await geoRes.json();
         const place = geo.results?.[0];
         if (!place) return null;
         const label = `${place.name}, ${place.country}`;
-        const card = await getStructuredWeather(place.latitude, place.longitude, label, true);
+        const card = await getStructuredWeather(place.latitude, place.longitude, label, isPrecise);
         if (card) state.env.latestWeatherCard = card;
         return card ? card.textSummary : null;
       } catch (_) {
@@ -790,7 +759,6 @@
       };
 
       const resolveViaIPChain = async () => {
-        // 1. Try ProxySpace CORS-enabled keyless IP Geo API
         try {
           const r1 = await fetch('https://geo.proxyspace.pro/ip', { signal: AbortSignal.timeout(3500) });
           if (r1.ok) {
@@ -799,7 +767,6 @@
           }
         } catch (_) {}
 
-        // 2. Try ipwho.is CORS-enabled keyless IP Geo API
         try {
           const r2 = await fetch('https://ipwho.is/', { signal: AbortSignal.timeout(3500) });
           if (r2.ok) {
@@ -808,7 +775,6 @@
           }
         } catch (_) {}
 
-        // 3. Try ipapi.co fallback
         try {
           const r3 = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
           if (r3.ok) {
@@ -817,10 +783,11 @@
           }
         } catch (_) {}
 
-        // 4. Guaranteed fallback: derive city directly from browser IANA Timezone (e.g., "Asia/Kolkata" -> "Kolkata")
-        const tzCity = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').split('/').pop().replace(/_/g, ' ');
+        const rawTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        let tzCity = rawTz.split('/').pop().replace(/_/g, ' ');
+        if (tzCity.toLowerCase() === 'calcutta') tzCity = 'Kolkata';
         if (tzCity) {
-          const fallbackWeather = await fetchWeatherForCity(tzCity);
+          const fallbackWeather = await fetchWeatherForCity(tzCity, false);
           if (fallbackWeather && state.env.latestWeatherCard) {
             state.env.weatherSummary = fallbackWeather;
             const c = state.env.latestWeatherCard;
@@ -850,57 +817,7 @@
         await resolveViaIPChain();
       }
     }
-      const wEl = document.getElementById('live-weather-display');
 
-      if (navigator.getBattery) {
-        try {
-          const bat = await navigator.getBattery();
-          state.env.battery = `${Math.round(bat.level * 100)}% (${bat.charging ? 'Charging' : 'On Battery'})`;
-        } catch (_) {}
-      }
-
-      const resolveViaIP = async () => {
-        try {
-          const ipRes = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
-          if (ipRes.ok) {
-            const ip = await ipRes.json();
-            state.env.city = ip.city || '';
-            state.env.region = ip.region || '';
-            state.env.country = ip.country_name || '';
-            state.env.lat = ip.latitude;
-            state.env.lon = ip.longitude;
-            const locLabel = [ip.city, ip.country_name].filter(Boolean).join(', ');
-            const summary = await fetchWeatherByCoords(ip.latitude, ip.longitude, locLabel, false);
-            if (summary && state.env.latestWeatherCard) {
-              state.env.weatherSummary = summary;
-              const c = state.env.latestWeatherCard;
-              if (wEl) wEl.textContent = `${ip.city || 'Local'}: ${c.tempC}°C · ${c.condition}`;
-            }
-          }
-        } catch (_) {
-          if (wEl) wEl.textContent = 'Weather offline';
-        }
-      };
-
-      if (askGeoPermission && navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(async (pos) => {
-          state.env.lat = pos.coords.latitude;
-          state.env.lon = pos.coords.longitude;
-          const summary = await fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, 'Precise GPS Location', true);
-          if (summary && state.env.latestWeatherCard) {
-            state.env.weatherSummary = summary;
-            const c = state.env.latestWeatherCard;
-            if (wEl) wEl.textContent = `GPS: ${c.tempC}°C · ${c.condition}`;
-          }
-        }, resolveViaIP, { timeout: 5000 });
-      } else {
-        await resolveViaIP();
-      }
-    }
-
-    // ==========================================
-    // 3. INITIALIZATION, PREFERENCES & SCROLL LOCK
-    // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       try {
         refreshIcons();
@@ -1031,9 +948,6 @@
       }
     }
 
-    // ==========================================
-    // 4. CHAT & CUSTOM GPTS MANAGEMENT
-    // ==========================================
     function persistChats() {
       localStorage.setItem('asta_chats', JSON.stringify(state.chats));
       if (state.currentChatId) localStorage.setItem('asta_current_chat', state.currentChatId);
@@ -1149,9 +1063,6 @@
       selectGPT(newGpt.id);
     }
 
-    // ==========================================
-    // 5. INTERACTIVE WEATHER CARD, LOADER & MESSAGES
-    // ==========================================
     const ASTA_LOADING_QUIPS = [
       'Channeling the 5-leaf grimoire...',
       'Syncing live clocks & weather...',
@@ -1273,11 +1184,11 @@
 
           <div class="grid grid-cols-2 gap-4 pt-4 mt-3 border-t border-white/10 text-xs">
             <div>
-              <div class="text-gptMuted">Today's high</div>
+              <div class="text-gptMuted">Today&apos;s high</div>
               <div class="text-sm font-semibold text-white mt-0.5">${w.highC}°C</div>
             </div>
             <div>
-              <div class="text-gptMuted">Tonight's low</div>
+              <div class="text-gptMuted">Tonight&apos;s low</div>
               <div class="text-sm font-semibold text-white mt-0.5">${w.lowC}°C</div>
             </div>
           </div>
@@ -1315,7 +1226,7 @@
         if (card && chat?.messages[msgIdx]) {
           state.env.weatherSummary = card.textSummary;
           chat.messages[msgIdx].weatherCard = card;
-          chat.messages[msgIdx].content = `It's currently **${card.tempC}°C (${card.tempF}°F)** in ${card.locationTitle}.`;
+          chat.messages[msgIdx].content = `It is currently **${card.tempC}°C (${card.tempF}°F)** in ${card.locationTitle}.`;
           persistChats();
           renderMessages(true);
         }
@@ -1578,9 +1489,6 @@
       a.click();
     }
 
-    // ==========================================
-    // 6. IN-BROWSER PYTHON CODE INTERPRETER
-    // ==========================================
     let pyodideInstance = null;
     async function runPythonInBrowser(code) {
       state.latestCanvasCode = code;
@@ -1669,9 +1577,6 @@ ${code}
       }
     }
 
-    // ==========================================
-    // 7. FAST STREAMING ENGINE WITH LIVE WEATHER CARD
-    // ==========================================
     async function handleSendOrStop(voicePromptOverride = null) {
       if (state.isGenerating) {
         state.abortController?.abort();
@@ -1754,13 +1659,12 @@ ${code}
         `- Device Battery: ${state.env.battery} | Online: ${navigator.onLine ? 'Yes' : 'Offline'}`
       ].join('\n');
 
-      // Check for city-specific weather/time query
       let fetchedCityCard = null;
       const cityMatch = promptText.match(/\b(?:weather|temperature|temp|forecast|climate|time)\s+(?:in|at|for|of)\s+([a-zA-Z\s]{2,28})/i);
       if (cityMatch && cityMatch[1]) {
         const targetCity = cityMatch[1].replace(/\b(right now|today|tomorrow|please|currently)\b/gi, '').trim();
         if (targetCity.length >= 2) {
-          const cityWeather = await fetchWeatherForCity(targetCity);
+          const cityWeather = await fetchWeatherForCity(targetCity, true);
           if (cityWeather) {
             liveEnvBlock += `\n- Requested City Live Data: ${cityWeather}`;
             fetchedCityCard = state.env.latestWeatherCard ? { ...state.env.latestWeatherCard } : null;
@@ -1768,25 +1672,13 @@ ${code}
         }
       }
 
-      // Attach visual ChatGPT-style weather card when weather/temp is requested
       const isWeatherAsk = /\b(weather|temp|temperature|forecast|rain|humid|climate|hot|cold)\b/i.test(promptText);
-     if (isWeatherAsk) {
+      if (isWeatherAsk) {
         if (fetchedCityCard) {
           chat.messages[assistantIdx].weatherCard = fetchedCityCard;
         } else {
           if (!state.env.latestWeatherCard) {
             await refreshLiveEnvironment(false);
-          }
-          if (state.env.latestWeatherCard) {
-            chat.messages[assistantIdx].weatherCard = { ...state.env.latestWeatherCard };
-          }
-        }
-      }
-        if (fetchedCityCard) {
-          chat.messages[assistantIdx].weatherCard = fetchedCityCard;
-        } else {
-          if (!state.env.latestWeatherCard && state.env.lat && state.env.lon) {
-            await fetchWeatherByCoords(state.env.lat, state.env.lon, [state.env.city, state.env.country].filter(Boolean).join(', '), false);
           }
           if (state.env.latestWeatherCard) {
             chat.messages[assistantIdx].weatherCard = { ...state.env.latestWeatherCard };
@@ -1866,7 +1758,7 @@ ${code}
         if (err.name !== 'AbortError') {
           if (chat.messages[assistantIdx].weatherCard) {
             const w = chat.messages[assistantIdx].weatherCard;
-            chat.messages[assistantIdx].content = `It's currently **${w.tempC}°C (${w.tempF}°F)** in ${w.locationTitle}.`;
+            chat.messages[assistantIdx].content = `It is currently **${w.tempC}°C (${w.tempF}°F)** in ${w.locationTitle}.`;
           } else {
             chat.messages[assistantIdx].content = `Request failed (${err.message}). Click **Regenerate** or switch models in the top-left menu.`;
           }
@@ -2050,9 +1942,6 @@ ${code}
       }
     }
 
-    // ==========================================
-    // 8. HANDS-FREE LIVE VOICE MODE & DICTATION
-    // ==========================================
     let liveVoiceActive = false;
     let liveRec = null;
 
@@ -2154,9 +2043,6 @@ ${code}
       dictationRec.start();
     }
 
-    // ==========================================
-    // 9. FILE ATTACHMENTS (IMAGES, PDF, EXCEL, CSV) & UI HELPERS
-    // ==========================================
     async function extractPdfText(arrayBuffer) {
       if (!window.pdfjsLib) return '';
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
