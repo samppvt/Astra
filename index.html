@@ -773,6 +773,92 @@
         } catch (_) {}
       }
 
+      const applyResolvedLocation = async (lat, lon, city, country, isPrecise = false) => {
+        state.env.lat = lat;
+        state.env.lon = lon;
+        state.env.city = city || '';
+        state.env.country = country || '';
+        const locLabel = [city, country].filter(Boolean).join(', ') || 'Local Area';
+        const summary = await fetchWeatherByCoords(lat, lon, locLabel, isPrecise);
+        if (summary && state.env.latestWeatherCard) {
+          state.env.weatherSummary = summary;
+          const c = state.env.latestWeatherCard;
+          if (wEl) wEl.textContent = `${city || 'Local'}: ${c.tempC}°C · ${c.condition}`;
+          return true;
+        }
+        return false;
+      };
+
+      const resolveViaIPChain = async () => {
+        // 1. Try ProxySpace CORS-enabled keyless IP Geo API
+        try {
+          const r1 = await fetch('https://geo.proxyspace.pro/ip', { signal: AbortSignal.timeout(3500) });
+          if (r1.ok) {
+            const d1 = await r1.json();
+            if (d1.latitude && d1.longitude && await applyResolvedLocation(d1.latitude, d1.longitude, d1.city, d1.country, false)) return;
+          }
+        } catch (_) {}
+
+        // 2. Try ipwho.is CORS-enabled keyless IP Geo API
+        try {
+          const r2 = await fetch('https://ipwho.is/', { signal: AbortSignal.timeout(3500) });
+          if (r2.ok) {
+            const d2 = await r2.json();
+            if (d2.success && d2.latitude && d2.longitude && await applyResolvedLocation(d2.latitude, d2.longitude, d2.city, d2.country, false)) return;
+          }
+        } catch (_) {}
+
+        // 3. Try ipapi.co fallback
+        try {
+          const r3 = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
+          if (r3.ok) {
+            const d3 = await r3.json();
+            if (d3.latitude && d3.longitude && await applyResolvedLocation(d3.latitude, d3.longitude, d3.city, d3.country_name, false)) return;
+          }
+        } catch (_) {}
+
+        // 4. Guaranteed fallback: derive city directly from browser IANA Timezone (e.g., "Asia/Kolkata" -> "Kolkata")
+        const tzCity = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').split('/').pop().replace(/_/g, ' ');
+        if (tzCity) {
+          const fallbackWeather = await fetchWeatherForCity(tzCity);
+          if (fallbackWeather && state.env.latestWeatherCard) {
+            state.env.weatherSummary = fallbackWeather;
+            const c = state.env.latestWeatherCard;
+            if (wEl) wEl.textContent = `${tzCity}: ${c.tempC}°C · ${c.condition}`;
+            return;
+          }
+        }
+
+        if (wEl) wEl.textContent = 'Weather offline';
+      };
+
+      if (askGeoPermission && navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          let cityTitle = 'GPS Location';
+          try {
+            const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`, { signal: AbortSignal.timeout(3500) });
+            if (rev.ok) {
+              const loc = await rev.json();
+              cityTitle = loc.address?.city || loc.address?.town || loc.address?.suburb || loc.address?.county || cityTitle;
+            }
+          } catch (_) {}
+          const ok = await applyResolvedLocation(latitude, longitude, cityTitle, '', true);
+          if (!ok) await resolveViaIPChain();
+        }, resolveViaIPChain, { timeout: 5000 });
+      } else {
+        await resolveViaIPChain();
+      }
+    }
+      const wEl = document.getElementById('live-weather-display');
+
+      if (navigator.getBattery) {
+        try {
+          const bat = await navigator.getBattery();
+          state.env.battery = `${Math.round(bat.level * 100)}% (${bat.charging ? 'Charging' : 'On Battery'})`;
+        } catch (_) {}
+      }
+
       const resolveViaIP = async () => {
         try {
           const ipRes = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
