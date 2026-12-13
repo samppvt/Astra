@@ -129,8 +129,8 @@
     .voice-orb {
       animation: orb-breathe 2.4s ease-in-out infinite;
     }
-  </style>
-  /* Interactive Grimoire Loading Animation */
+
+    /* Interactive Grimoire Loading Animation */
     @keyframes spin-slow {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
@@ -143,8 +143,12 @@
       0% { transform: translate(0, 0) scale(1); opacity: 1; }
       100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
     }
-    .asta-orbit-outer { animation: spin-slow 3s linear infinite; }
-    .asta-orbit-inner { animation: spin-reverse 2s linear infinite; }
+    .asta-orbit-outer {
+      animation: spin-slow 3s linear infinite;
+    }
+    .asta-orbit-inner {
+      animation: spin-reverse 2s linear infinite;
+    }
     .asta-spark {
       position: absolute;
       width: 6px;
@@ -153,6 +157,7 @@
       pointer-events: none;
       animation: spark-float 0.65s ease-out forwards;
     }
+  </style>
 </head>
 <body class="h-[100dvh] flex overflow-hidden selection:bg-white/20 selection:text-white">
 
@@ -161,7 +166,6 @@
 
   <!-- Left Sidebar -->
   <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[260px] bg-gptSidebar flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
-    <!-- Top Sidebar Bar -->
     <div class="h-14 px-3 flex items-center justify-between">
       <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition" title="Close sidebar">
         <i data-lucide="panel-left-close" class="w-5 h-5"></i>
@@ -182,7 +186,7 @@
           <i data-lucide="layout-grid" class="w-4 h-4 text-gptMuted"></i>
           <span>Explore GPTs</span>
         </span>
-        <span id="active-gpt-pill" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-gray-300 truncate max-w-[85px]">Default</span>
+        <span id="active-gpt-pill" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-gray-300 truncate max-w-[85px]">Asta Pro</span>
       </button>
 
       <div class="relative pt-1">
@@ -226,11 +230,11 @@
         <!-- Model Dropdown -->
         <div class="relative flex items-center">
           <select id="model-select" onchange="onModelChange()" class="appearance-none bg-transparent hover:bg-gptComposer text-gray-100 text-sm sm:text-[15px] font-semibold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none cursor-pointer max-w-[215px] sm:max-w-[310px] truncate transition">
-            <option value="nvidia/nemotron-3-ultra-550b-a55b:free" class="bg-gptComposer text-white">Asta Pro · Nemotron 3 Ultra</option>
-            <option value="openrouter/auto" class="bg-gptComposer text-white">Asta Auto (:free)</option>
+            <option value="openrouter/free" class="bg-gptComposer text-white">Asta Pro · Fast Auto (:free)</option>
             <option value="google/gemini-2.0-flash-exp:free" class="bg-gptComposer text-white">Gemini 2.0 Flash (Vision)</option>
+            <option value="meta-llama/llama-3.3-70b-instruct:free" class="bg-gptComposer text-white">Llama 3.3 70B Instruct</option>
+            <option value="nvidia/nemotron-3-ultra-550b-a55b:free" class="bg-gptComposer text-white">Nemotron 3 Ultra 550B</option>
             <option value="deepseek/deepseek-r1:free" class="bg-gptComposer text-white">DeepSeek R1 Reasoning</option>
-            <option value="meta-llama/llama-3.3-70b-instruct:free" class="bg-gptComposer text-white">Llama 3.3 70B</option>
             <option value="qwen/qwen-2.5-coder-32b-instruct:free" class="bg-gptComposer text-white">Qwen 2.5 Coder 32B</option>
             <option value="custom" class="bg-gptComposer text-white">Custom Model ID...</option>
           </select>
@@ -239,19 +243,16 @@
       </div>
 
       <div class="flex items-center gap-1.5">
-        <!-- Native PWA Install Button -->
         <button id="install-app-btn" onclick="triggerInstallApp()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-black hover:bg-gray-200 text-xs font-medium transition cursor-pointer">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span>Install</span>
         </button>
 
-        <!-- Python & HTML Canvas Toggle -->
         <button onclick="toggleCanvas()" id="canvas-toggle-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Open Canvas / Python Runner">
           <i data-lucide="terminal-square" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Canvas</span>
         </button>
 
-        <!-- Proxy Status -->
         <button onclick="openModal('settings-modal')" id="provider-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="API Configuration">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           <span class="hidden sm:inline">Proxy</span>
@@ -266,7 +267,7 @@
       <div class="flex-1 flex flex-col min-w-0 relative">
         <div id="messages-container" onscroll="handleChatScroll()" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-6"></div>
 
-        <!-- Floating Jump-to-Latest Button (Appears when user scrolls up) -->
+        <!-- Floating Jump-to-Latest Button -->
         <button id="scroll-bottom-btn" onclick="scrollToBottom(true)" class="hidden absolute bottom-32 left-1/2 -translate-x-1/2 z-10 w-8 h-8 rounded-full bg-gptComposer border border-white/15 text-gray-200 hover:text-white hover:bg-gptHover shadow-lg flex items-center justify-center transition cursor-pointer" title="Scroll to bottom">
           <i data-lucide="arrow-down" class="w-4 h-4"></i>
         </button>
@@ -274,10 +275,8 @@
         <!-- Floating Pill Composer -->
         <div class="px-3 sm:px-6 pt-2 pb-[calc(0.85rem+env(safe-area-inset-bottom))] shrink-0">
           <div class="max-w-3xl mx-auto">
-            <!-- Attachment Chips -->
             <div id="attachment-preview" class="hidden flex-wrap gap-2 mb-2 px-1"></div>
 
-            <!-- Rounded GPT Composer Box -->
             <div class="bg-gptComposer border border-white/10 focus-within:border-white/25 rounded-[26px] px-3.5 py-2.5 shadow-lg transition">
               <textarea
                 id="prompt-input"
@@ -288,28 +287,23 @@
                 class="w-full bg-transparent text-[15px] text-gray-100 placeholder-gptMuted px-1.5 py-1 resize-none focus:outline-none max-h-48 leading-relaxed"
               ></textarea>
 
-              <!-- Composer Action Bar -->
               <div class="flex items-center justify-between pt-1.5 gap-1">
                 <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-                  <!-- Attach Images / CSV / Excel / Code -->
                   <input type="file" id="file-input" class="hidden" multiple accept="image/*,.csv,.xlsx,.xls,.txt,.md,.json,.js,.py,.html,.css" onchange="handleFileSelect(event)" />
                   <button onclick="document.getElementById('file-input').click()" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition shrink-0 cursor-pointer" title="Upload images, CSV, Excel, or code">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                   </button>
 
-                  <!-- Live Web & URL Search -->
                   <button id="toggle-search" onclick="toggleFeature('search')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Search web & browse links">
                     <i data-lucide="globe" class="w-3.5 h-3.5"></i>
                     <span>Search</span>
                   </button>
 
-                  <!-- Deep Reason -->
                   <button id="toggle-think" onclick="toggleFeature('think')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Deep first-principles reasoning">
                     <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
                     <span>Reason</span>
                   </button>
 
-                  <!-- Create Image -->
                   <button id="toggle-image" onclick="toggleFeature('image')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Generate AI image">
                     <i data-lucide="image" class="w-3.5 h-3.5"></i>
                     <span class="hidden sm:inline">Create image</span>
@@ -317,17 +311,14 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <!-- Dictate -->
                   <button id="mic-btn" onclick="toggleVoiceDictation()" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Voice dictation">
                     <i data-lucide="mic" class="w-4 h-4"></i>
                   </button>
 
-                  <!-- Hands-Free Advanced Voice Mode -->
                   <button onclick="openLiveVoiceMode()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer" title="Live Voice Chat Mode">
                     <i data-lucide="audio-waveform" class="w-4 h-4"></i>
                   </button>
 
-                  <!-- Send / Stop -->
                   <button id="send-btn" onclick="handleSendOrStop()" class="w-8 h-8 rounded-full bg-white text-black hover:bg-gray-200 flex items-center justify-center transition cursor-pointer" title="Send message">
                     <i id="send-icon" data-lucide="arrow-up" class="w-4 h-4 stroke-[2.5]"></i>
                   </button>
@@ -451,7 +442,7 @@
 
         <div>
           <label class="block text-gray-300 mb-1">Custom Model ID</label>
-          <input id="custom-model-input" type="text" placeholder="e.g., nvidia/nemotron-3-ultra-550b-a55b:free" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-200 font-mono focus:outline-none" />
+          <input id="custom-model-input" type="text" placeholder="e.g., openrouter/free" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-200 font-mono focus:outline-none" />
         </div>
       </div>
 
@@ -524,18 +515,18 @@
     // 1. CONFIGURATION, CRISP PERSONA & GPTS
     // ==========================================
     const DEFAULT_PROXY_URL = 'https://astra-proxy.sampritghosh8b.workers.dev';
-    const DEFAULT_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b:free';
+    const DEFAULT_MODEL = 'openrouter/free';
     const FALLBACK_MODELS = [
-      'nvidia/nemotron-3-ultra-550b-a55b:free',
-      'openrouter/auto',
+      'openrouter/free',
       'google/gemini-2.0-flash-exp:free',
-      'meta-llama/llama-3.3-70b-instruct:free'
+      'meta-llama/llama-3.3-70b-instruct:free',
+      'nvidia/nemotron-3-ultra-550b-a55b:free'
     ];
 
     const CORE_LOGIC_DIRECTIVE = `Core Behavior:
-- Be crisp, direct, and to the point. Start immediately with the answer in sentence 1—never use robotic openers ("Sure!", "Here is...", "Certainly") or padded summary closings.
-- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases or flawed premises candidly, and reason through ambiguous problems systematically.
-- Keep explanations tight and high-signal using clean bullets, tables, or runnable code blocks; never sacrifice technical accuracy or completeness.`;
+- Be crisp, direct, and to the point. Start immediately with the answer in sentence 1—never use robotic openers or padded summary closings.
+- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases candidly, and reason through ambiguous problems systematically.
+- Keep explanations tight and high-signal using clean bullets, tables, or runnable code blocks.`;
 
     const BUILTIN_GPTS = [
       { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with search, vision & code tools.', prompt: `You are Asta Pro, a sharp, autonomous reasoning assistant.\n${CORE_LOGIC_DIRECTIVE}` },
@@ -604,7 +595,6 @@
       if (!container) return;
 
       const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
-      // If user scrolls more than 80px above bottom, unlock auto-scroll so they can read freely
       state.isUserScrolledUp = distanceFromBottom > 80;
 
       if (jumpBtn) {
@@ -771,55 +761,9 @@
     }
 
     // ==========================================
-    // 4. MESSAGE RENDERING & CODE BLOCK TOOLS
+    // 4. INTERACTIVE GRIMOIRE LOADER & MESSAGES
     // ==========================================
-    function renderMessages(preserveScroll = false) {
-      const container = document.getElementById('messages-container');
-      const prevScrollTop = container.scrollTop;
-      const chat = getCurrentChat();
-
-      if (!chat || chat.messages.length === 0) {
-        const gpt = getActiveGPT();
-        container.innerHTML = `
-          <div class="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center px-2 pb-10">
-            <div class="w-12 h-12 rounded-full overflow-hidden mb-4 border border-white/15 bg-black flex items-center justify-center">
-              <img src="icon-192.png" alt="Asta Pro" class="w-full h-full object-cover" onerror="this.style.display='none'" />
-            </div>
-            <h1 class="text-2xl sm:text-[28px] font-semibold text-white tracking-tight mb-2">
-              What can I help with?
-            </h1>
-            <p class="text-xs text-gptMuted mb-6">Active Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span></p>
-            <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
-              <button onclick="useStarterPrompt('Create an image of a futuristic cyberpunk library with glowing holographic books', 'image')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="image" class="w-3.5 h-3.5 text-purple-400"></i> Create image
-              </button>
-              <button onclick="useStarterPrompt('Write a Python script using matplotlib to plot a sine and cosine wave with grid and legend.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-emerald-400"></i> Run Python chart
-              </button>
-              <button onclick="useStarterPrompt('Search the web for the latest breakthroughs in open-source AI models.', 'search')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i> Browse web
-              </button>
-              <button onclick="useStarterPrompt('Build a sleek interactive calculator in a single HTML file.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="code" class="w-3.5 h-3.5 text-amber-400"></i> Build web app
-              </button>
-            </div>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      container.innerHTML = chat.messages.map((msg, idx) => buildMessageHTML(msg, idx)).join('');
-      enhanceCodeBlocks(container);
-      lucide.createIcons();
-
-      if (preserveScroll || state.isUserScrolledUp) {
-        container.scrollTop = prevScrollTop;
-      } else {
-        scrollToBottom(false);
-      }
-    }
-const ASTA_LOADING_QUIPS = [
+    const ASTA_LOADING_QUIPS = [
       'Channeling the 5-leaf grimoire...',
       'Connecting neural constellations...',
       'Distilling pure logic...',
@@ -897,6 +841,54 @@ const ASTA_LOADING_QUIPS = [
         loadingInterval = null;
       }
     }
+
+    function renderMessages(preserveScroll = false) {
+      const container = document.getElementById('messages-container');
+      const prevScrollTop = container.scrollTop;
+      const chat = getCurrentChat();
+
+      if (!chat || chat.messages.length === 0) {
+        const gpt = getActiveGPT();
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center px-2 pb-10">
+            <div class="w-12 h-12 rounded-full overflow-hidden mb-4 border border-white/15 bg-black flex items-center justify-center">
+              <img src="icon-192.png" alt="Asta Pro" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+            </div>
+            <h1 class="text-2xl sm:text-[28px] font-semibold text-white tracking-tight mb-2">
+              What can I help with?
+            </h1>
+            <p class="text-xs text-gptMuted mb-6">Active Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span></p>
+            <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
+              <button onclick="useStarterPrompt('Create an image of a futuristic cyberpunk library with glowing holographic books', 'image')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="image" class="w-3.5 h-3.5 text-purple-400"></i> Create image
+              </button>
+              <button onclick="useStarterPrompt('Write a Python script using matplotlib to plot a sine and cosine wave with grid and legend.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-emerald-400"></i> Run Python chart
+              </button>
+              <button onclick="useStarterPrompt('Search the web for the latest breakthroughs in open-source AI models.', 'search')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i> Browse web
+              </button>
+              <button onclick="useStarterPrompt('Build a sleek interactive calculator in a single HTML file.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="code" class="w-3.5 h-3.5 text-amber-400"></i> Build web app
+              </button>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = chat.messages.map((msg, idx) => buildMessageHTML(msg, idx)).join('');
+      enhanceCodeBlocks(container);
+      lucide.createIcons();
+
+      if (preserveScroll || state.isUserScrolledUp) {
+        container.scrollTop = prevScrollTop;
+      } else {
+        scrollToBottom(false);
+      }
+    }
+
     function buildMessageHTML(msg, idx) {
       if (msg.role === 'user') {
         const imgs = (msg.images || []).map(src => `<img src="${src}" class="max-h-52 rounded-2xl mb-2 border border-white/10" />`).join('');
@@ -933,6 +925,7 @@ const ASTA_LOADING_QUIPS = [
       const rendered = msg.content
         ? marked.parse(msg.content)
         : createCreativeLoaderHTML();
+
       return `
         <div class="max-w-3xl mx-auto flex items-start gap-3.5 group">
           <div class="w-7 h-7 rounded-full overflow-hidden border border-white/15 bg-black shrink-0 mt-1 flex items-center justify-center">
@@ -1104,7 +1097,7 @@ ${code}
     }
 
     // ==========================================
-    // 6. STREAMING ENGINE (RESPECTS SCROLL LOCK)
+    // 6. FAST STREAMING ENGINE & SCROLL LOCK
     // ==========================================
     async function handleSendOrStop(voicePromptOverride = null) {
       if (state.isGenerating) {
@@ -1143,7 +1136,6 @@ ${code}
         autoResizeTextarea(input);
       }
       state.attachments = [];
-      // Snap to bottom when user sends a fresh message, then unlock as soon as user scrolls up
       state.isUserScrolledUp = false;
       renderAttachmentPreview();
       persistChats();
@@ -1170,8 +1162,12 @@ ${code}
       setGenerating(true);
       state.abortController = new AbortController();
 
+      chat.messages.push({ role: 'assistant', content: '' });
+      const assistantIdx = chat.messages.length - 1;
+      renderMessages(true);
+
       let webContext = '';
-      const lastUserMsg = chat.messages[chat.messages.length - 1];
+      const lastUserMsg = chat.messages[assistantIdx - 1];
 
       const urlMatch = (lastUserMsg?.content || '').match(/https?:\/\/[^\s)]+/i);
       if (urlMatch) {
@@ -1200,10 +1196,6 @@ ${code}
       if (webContext) {
         systemParts.push(`Real-Time Web & URL Context (${new Date().toDateString()}):\n${webContext}`);
       }
-
-      chat.messages.push({ role: 'assistant', content: '' });
-      const assistantIdx = chat.messages.length - 1;
-      renderMessages(true);
 
       let finalText = '';
       try {
@@ -1248,9 +1240,10 @@ ${code}
         ? (state.settings.endpoint || DEFAULT_PROXY_URL)
         : (state.settings.endpoint || 'https://openrouter.ai/api/v1/chat/completions');
 
+      // Keep recent 10 turns for fast first-token latency
       const apiMessages = [
         { role: 'system', content: systemText },
-        ...chat.messages.slice(0, -1).map(m => {
+        ...chat.messages.slice(0, -1).slice(-10).map(m => {
           if (m.images && m.images.length > 0) {
             return {
               role: m.role,
@@ -1276,19 +1269,31 @@ ${code}
           headers['X-Title'] = 'Asta Pro';
         }
 
-        const res = await fetch(url, {
-          method: 'POST',
-          headers,
-          signal: state.abortController.signal,
-          body: JSON.stringify({ model, messages: apiMessages, stream: true })
-        });
+        const attemptController = new AbortController();
+        const timeoutId = setTimeout(() => attemptController.abort(), 14000);
+        const onUserAbort = () => attemptController.abort();
+        state.abortController.signal.addEventListener('abort', onUserAbort, { once: true });
 
-        if (res.ok) {
-          response = res;
-          break;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers,
+            signal: attemptController.signal,
+            body: JSON.stringify({ model, messages: apiMessages, stream: true })
+          });
+          clearTimeout(timeoutId);
+
+          if (res.ok) {
+            response = res;
+            break;
+          }
+          lastErr = `HTTP ${res.status}`;
+          if (res.status === 401 || res.status === 403) break;
+        } catch (e) {
+          clearTimeout(timeoutId);
+          if (state.abortController.signal.aborted) throw e;
+          lastErr = 'Timeout / Busy node';
         }
-        lastErr = `HTTP ${res.status}`;
-        if (res.status === 401 || res.status === 403) break;
       }
 
       if (!response) throw new Error(lastErr || 'Model unavailable');
@@ -1313,6 +1318,7 @@ ${code}
             const json = JSON.parse(dataStr);
             const delta = json.choices?.[0]?.delta?.content || '';
             if (delta) {
+              if (!chat.messages[assistantIdx].content) stopLoaderQuipCycle();
               chat.messages[assistantIdx].content += delta;
               updateStreamingMessageDOM(chat.messages[assistantIdx].content);
             }
@@ -1326,7 +1332,7 @@ ${code}
       const cleanModel = modelName.includes('gemini') ? modelName.replace('google/', '').replace(':free', '') : 'gemini-2.0-flash';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${encodeURIComponent(state.settings.apiKey)}`;
 
-      const contents = chat.messages.slice(0, -1).map(m => ({
+      const contents = chat.messages.slice(0, -1).slice(-10).map(m => ({
         role: m.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: m.content }]
       }));
@@ -1351,7 +1357,6 @@ ${code}
       if (target) {
         const prevTop = container.scrollTop;
         target.innerHTML = marked.parse(content);
-        // Only follow the bottom if the user has NOT scrolled upward
         if (state.isUserScrolledUp) {
           container.scrollTop = prevTop;
           document.getElementById('scroll-bottom-btn')?.classList.remove('hidden');
@@ -1363,10 +1368,10 @@ ${code}
 
     async function fetchReadableUrl(targetUrl) {
       try {
-        const res = await fetch(`https://r.jina.ai/${targetUrl}`);
+        const res = await fetch(`https://r.jina.ai/${targetUrl}`, { signal: AbortSignal.timeout(3000) });
         if (!res.ok) return '';
         const text = await res.text();
-        return text.slice(0, 8000);
+        return text.slice(0, 6000);
       } catch (_) {
         return '';
       }
@@ -1374,9 +1379,10 @@ ${code}
 
     async function fetchLiveWebContext(query) {
       try {
+        const sig = AbortSignal.timeout(2500);
         const [ddgRes, wikiRes] = await Promise.allSettled([
-          fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1`).then(r => r.json()),
-          fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=3`).then(r => r.json())
+          fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1`, { signal: sig }).then(r => r.json()),
+          fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=3`, { signal: sig }).then(r => r.json())
         ]);
         let out = [];
         if (ddgRes.status === 'fulfilled' && ddgRes.value?.AbstractText) {
@@ -1497,7 +1503,7 @@ ${code}
     }
 
     // ==========================================
-    // 8. FILE ATTACHMENTS (IMAGES, CSV, EXCEL, CODE)
+    // 8. FILE ATTACHMENTS & UI HELPERS
     // ==========================================
     function handleFileSelect(e) {
       const files = Array.from(e.target.files || []);
@@ -1553,12 +1559,10 @@ ${code}
       renderAttachmentPreview();
     }
 
-    // ==========================================
-    // 9. UI HELPERS, CANVAS & WORKSPACE BACKUP
-    // ==========================================
     function setGenerating(flag) {
-      if (flag) startLoaderQuipCycle(); else stopLoaderQuipCycle();
       state.isGenerating = flag;
+      if (flag) startLoaderQuipCycle();
+      else stopLoaderQuipCycle();
       const icon = document.getElementById('send-icon');
       icon.setAttribute('data-lucide', flag ? 'square' : 'arrow-up');
       lucide.createIcons();
