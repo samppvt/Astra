@@ -153,7 +153,7 @@
     }
   </style>
 </head>
-<body class="h-[100dvh] flex overflow-hidden selection:bg-white/20 selection:text-white">
+<body class="h-[100dvh] flex overflow-hidden selection:bg-white/20 selection:text-white" ondragover="handleGlobalDragOver(event)" ondrop="handleGlobalDrop(event)">
 
   <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
 
@@ -238,8 +238,8 @@
         <div class="relative flex items-center">
           <select id="model-select" onchange="onModelChange()" class="appearance-none bg-transparent hover:bg-gptComposer text-gray-100 text-sm sm:text-[15px] font-semibold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none cursor-pointer max-w-[205px] sm:max-w-[290px] truncate transition">
             <option value="openrouter/free" class="bg-gptComposer text-white">Asta Pro · Fast Auto (:free)</option>
-            <option value="nvidia/nemotron-3-ultra-550b-a55b:free" class="bg-gptComposer text-white">Nemotron 3 Ultra (1M Context)</option>
             <option value="google/gemini-2.0-flash-exp:free" class="bg-gptComposer text-white">Gemini 2.0 Flash (Vision)</option>
+            <option value="nvidia/nemotron-3-ultra-550b-a55b:free" class="bg-gptComposer text-white">Nemotron 3 Ultra (1M Context)</option>
             <option value="meta-llama/llama-3.3-70b-instruct:free" class="bg-gptComposer text-white">Llama 3.3 70B Instruct</option>
             <option value="deepseek/deepseek-r1:free" class="bg-gptComposer text-white">DeepSeek R1 Reasoning</option>
             <option value="qwen/qwen-2.5-coder-32b-instruct:free" class="bg-gptComposer text-white">Qwen 2.5 Coder 32B</option>
@@ -290,9 +290,10 @@
               <textarea
                 id="prompt-input"
                 rows="1"
-                placeholder="Ask anything, run Python, upload PDF/Excel, or generate images/animations..."
+                placeholder="Ask anything, paste an image (Ctrl+V), or upload PDF/CSV..."
                 onkeydown="handleInputKeydown(event)"
                 oninput="autoResizeTextarea(this)"
+                onpaste="handleImagePaste(event)"
                 class="w-full bg-transparent text-[15px] text-gray-100 placeholder-gptMuted px-1.5 py-1 resize-none focus:outline-none max-h-48 leading-relaxed"
               ></textarea>
 
@@ -346,7 +347,7 @@
             </div>
 
             <div class="flex items-center justify-between text-[11px] text-gptMuted mt-2 px-1">
-              <span>Asta Pro • Python Sandbox, Live Web, Connectors, Scheduled Tasks & Voice</span>
+              <span>Asta Pro • Paste images (Ctrl+V), Python Sandbox, Live Web, Weather & Voice</span>
               <span id="mobile-depth-indicator" class="sm:hidden text-gray-300 cursor-pointer underline" onclick="cycleResponseDepth()">Style: Balanced</span>
             </div>
           </div>
@@ -438,19 +439,17 @@
         <button onclick="closeModal('agents-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <!-- REST API Connectors -->
       <div class="space-y-2">
         <p class="font-semibold text-gray-200">1. Live JSON / REST API Connectors</p>
         <p class="text-gptMuted text-[11px]">Connect any public JSON endpoint (GitHub API, stock/crypto API, custom webhook). Active connectors inject live data into every chat.</p>
         <div id="connectors-list" class="space-y-1.5"></div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-          <input id="conn-name" type="text" placeholder="Name (e.g. GitHub Repo)" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
-          <input id="conn-url" type="text" placeholder="https://api.github.com/repos/..." class="sm:col-span-2 bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 font-mono text-[11px] focus:outline-none" />
+          <input id="conn-name" type="text" placeholder="Name (e.g. Bitcoin Live)" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
+          <input id="conn-url" type="text" placeholder="https://api.coinbase.com/v2/prices/BTC-USD/spot" class="sm:col-span-2 bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 font-mono text-[11px] focus:outline-none" />
         </div>
         <button onclick="addConnector()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium cursor-pointer">+ Add Connector</button>
       </div>
 
-      <!-- Scheduled Agent Tasks -->
       <div class="pt-3 border-t border-white/10 space-y-2">
         <p class="font-semibold text-gray-200">2. Scheduled Agent Tasks (Background Automation)</p>
         <p class="text-gptMuted text-[11px]">Schedule recurring prompts that run automatically while Asta Pro is open.</p>
@@ -500,7 +499,7 @@
 
         <div>
           <label class="block text-gray-300 mb-1">Custom Model ID</label>
-          <input id="custom-model-input" type="text" placeholder="e.g., nvidia/nemotron-3-ultra-550b-a55b:free" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-200 font-mono focus:outline-none" />
+          <input id="custom-model-input" type="text" placeholder="e.g., google/gemini-2.0-flash-exp:free" class="w-full bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-200 font-mono focus:outline-none" />
         </div>
       </div>
 
@@ -585,13 +584,19 @@
       'google/gemini-2.0-flash-exp:free',
       'meta-llama/llama-3.3-70b-instruct:free'
     ];
+    const VISION_MODELS = [
+      'google/gemini-2.0-flash-exp:free',
+      'nvidia/nemotron-nano-12b-v2-vl:free',
+      'qwen/qwen2.5-vl-72b-instruct:free'
+    ];
 
     const PLATFORM_CAPABILITIES_PROMPT = [
       'Asta Pro Platform Capabilities (YOU HAVE ALL OF THESE BUILT IN — NEVER CLAIM YOU LACK THEM):',
-      '1. Code Execution & Spreadsheet Analysis: Your Python blocks execute directly in the browser via Pyodide (numpy, pandas, matplotlib) and can read uploaded CSV, Excel (.xlsx/.xls), and PDF files.',
-      '2. Live Browsing & API Connectors: You receive real-time web search snippets, readable URL scrapes, live local/world timezones, Open-Meteo weather cards, and custom JSON API connector data.',
-      '3. Persistent Memory, Long Context & Projects/GPTs: You retain persistent user facts across chats, support rolling context compression up to 1M tokens, and operate inside user-defined Projects & Custom GPTs.',
-      '4. Image/Motion Video Generation, Live Voice & Scheduled Tasks: Users can generate AI images, interactive HTML5 motion/video animations in the Canvas, hands-free Live Voice conversations, and recurring Scheduled Agent Tasks.',
+      '1. Vision & Clipboard Screenshots: Users can paste (Ctrl+V), drag-and-drop, or upload images/screenshots, and you can inspect and answer questions about them directly.',
+      '2. Code Execution & Spreadsheet Analysis: Your Python blocks execute directly in the browser via Pyodide (numpy, pandas, matplotlib) and can read uploaded CSV, Excel (.xlsx/.xls), and PDF files.',
+      '3. Live Browsing & API Connectors: You receive real-time web search snippets, readable URL scrapes, live local/world timezones, Open-Meteo weather cards, and custom JSON API connector data.',
+      '4. Persistent Memory, Long Context & Projects/GPTs: You retain persistent user facts across chats, support rolling context compression up to 1M tokens, and operate inside user-defined Projects & Custom GPTs.',
+      '5. Image/Motion Video Generation, Live Voice & Scheduled Tasks: Users can generate AI images, interactive HTML5 motion/video animations in the Canvas, hands-free Live Voice conversations, and recurring Scheduled Agent Tasks.',
       'Core Behavior:',
       '- Start immediately with the answer in sentence 1—never use robotic openers or padded summary closings.',
       '- When a Live Weather Card is displayed in the UI, keep your text summary concise (1 sentence stating temperature in °C/°F and city).',
@@ -599,7 +604,7 @@
     ].join('\n');
 
     const BUILTIN_GPTS = [
-      { id: 'default', name: 'Asta Pro', desc: 'Full-capability AI with Python sandbox, live web, weather cards, voice & tasks.', prompt: 'You are Asta Pro, an autonomous AI workspace.\n' + PLATFORM_CAPABILITIES_PROMPT },
+      { id: 'default', name: 'Asta Pro', desc: 'Full-capability AI with vision paste, Python sandbox, live web, weather & tasks.', prompt: 'You are Asta Pro, an autonomous AI workspace.\n' + PLATFORM_CAPABILITIES_PROMPT },
       { id: 'quiz-master', name: 'Interactive Quiz Master', desc: 'Conducts 1-by-1 adaptive MCQ drills with instant grading & score tracking.', prompt: 'You are an interactive Quiz Master. Ask ONE multiple-choice question at a time with options formatted strictly as A., B., C., D. on separate lines. Wait for selection, grade it clearly, explain why, track score, and ask the next question.\n' + PLATFORM_CAPABILITIES_PROMPT },
       { id: 'data-analyst', name: 'Data Analyst (Python)', desc: 'Analyzes CSV/Excel/PDF datasets and writes runnable matplotlib charts.', prompt: 'You are an expert Python Data Analyst. Write self-contained Python code using pandas/matplotlib/numpy (rendering plots via plt.show()) so it runs directly in the browser sandbox.\n' + PLATFORM_CAPABILITIES_PROMPT },
       { id: 'code-architect', name: 'Software Architect', desc: 'Full-stack engineering, debugging, and live HTML/JS apps.', prompt: 'You are a principal software architect. Deliver complete, bug-free, production-grade code without placeholders.\n' + PLATFORM_CAPABILITIES_PROMPT }
@@ -663,6 +668,140 @@
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
+    }
+
+    // ==========================================
+    // CLIPBOARD PASTE, DRAG-DROP & FILE ATTACHMENTS
+    // ==========================================
+    function resizeImageDataUrl(dataUrl, maxDim = 1400, quality = 0.86) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width <= maxDim && height <= maxDim) {
+            return resolve(dataUrl);
+          }
+          const scale = maxDim / Math.max(width, height);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(width * scale);
+          canvas.height = Math.round(height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function processIncomingFiles(fileList) {
+      const files = Array.from(fileList || []);
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        if (file.type.startsWith('image/')) {
+          reader.onload = async () => {
+            const optimizedUrl = await resizeImageDataUrl(reader.result);
+            const safeName = file.name && file.name !== 'image.png'
+              ? file.name
+              : `pasted-image-${Date.now()}-${idx + 1}.png`;
+            state.attachments.push({ type: 'image', name: safeName, dataUrl: optimizedUrl });
+            renderAttachmentPreview();
+          };
+          reader.readAsDataURL(file);
+        } else if (/\.pdf$/i.test(file.name)) {
+          reader.onload = async (ev) => {
+            const extracted = await extractPdfText(ev.target.result);
+            state.attachments.push({ type: 'text', name: file.name, content: extracted || '[Empty or scanned PDF]' });
+            renderAttachmentPreview();
+          };
+          reader.readAsArrayBuffer(file);
+        } else if (/\.(xlsx|xls)$/i.test(file.name) && window.XLSX) {
+          reader.onload = (ev) => {
+            const wb = XLSX.read(ev.target.result, { type: 'array' });
+            const csvText = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]);
+            const csvName = file.name.replace(/\.(xlsx|xls)$/i, '.csv');
+            state.uploadedDatasets[csvName] = csvText;
+            state.attachments.push({ type: 'text', name: csvName, content: csvText });
+            renderAttachmentPreview();
+          };
+          reader.readAsArrayBuffer(file);
+        } else {
+          reader.onload = () => {
+            state.uploadedDatasets[file.name] = reader.result;
+            state.attachments.push({ type: 'text', name: file.name, content: reader.result });
+            renderAttachmentPreview();
+          };
+          reader.readAsText(file);
+        }
+      });
+    }
+
+    function handleImagePaste(e) {
+      const items = Array.from(e.clipboardData?.items || []);
+      const imageFiles = items
+        .filter(item => item.type.startsWith('image/'))
+        .map(item => item.getAsFile())
+        .filter(Boolean);
+
+      if (imageFiles.length > 0) {
+        e.preventDefault();
+        processIncomingFiles(imageFiles);
+      }
+    }
+
+    function handleGlobalDragOver(e) {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+      }
+    }
+
+    function handleGlobalDrop(e) {
+      if (e.dataTransfer?.files?.length) {
+        e.preventDefault();
+        processIncomingFiles(e.dataTransfer.files);
+      }
+    }
+
+    async function extractPdfText(arrayBuffer) {
+      if (!window.pdfjsLib) return '';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let p = 1; p <= Math.min(pdf.numPages, 25); p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        fullText += `\n--- Page ${p} ---\n` + content.items.map(i => i.str).join(' ');
+      }
+      return fullText;
+    }
+
+    function handleFileSelect(e) {
+      processIncomingFiles(e.target.files);
+      e.target.value = '';
+    }
+
+    function renderAttachmentPreview() {
+      const box = document.getElementById('attachment-preview');
+      if (state.attachments.length === 0) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      box.innerHTML = state.attachments.map((att, i) => `
+        <div class="flex items-center gap-2 bg-gptComposer border border-white/15 px-2.5 py-1.5 rounded-2xl text-xs text-gray-200 shadow">
+          ${att.type === 'image' ? `<img src="${att.dataUrl}" class="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0" />` : `<i data-lucide="file-text" class="w-4 h-4 text-sky-400 shrink-0"></i>`}
+          <span class="truncate max-w-[140px]">${escapeHtml(att.name)}</span>
+          <button onclick="removeAttachment(${i})" class="text-gptMuted hover:text-white pl-1 text-base leading-none cursor-pointer" title="Remove">&times;</button>
+        </div>
+      `).join('');
+      refreshIcons();
+    }
+
+    function removeAttachment(i) {
+      state.attachments.splice(i, 1);
+      renderAttachmentPreview();
     }
 
     // ==========================================
@@ -1256,7 +1395,7 @@
     // ==========================================
     const ASTA_LOADING_QUIPS = [
       'Channeling the 5-leaf grimoire...',
-      'Syncing live tools & context...',
+      'Syncing live tools & vision...',
       'Distilling pure logic...',
       'Weaving quantum syntax...',
       'Charging anti-magic core...',
@@ -1441,7 +1580,7 @@
             <h1 class="text-2xl sm:text-[28px] font-semibold text-white tracking-tight mb-2">
               What can I help with?
             </h1>
-            <p class="text-xs text-gptMuted mb-6">Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span> • Style: <span class="text-gray-300 font-medium capitalize">${state.memory.responseDepth}</span></p>
+            <p class="text-xs text-gptMuted mb-6">Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span> • Paste screenshots with <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-gray-200 font-mono">Ctrl+V</kbd></p>
             <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
               <button onclick="useStarterPrompt('What is the current temperature and live weather here?')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="cloud-sun" class="w-3.5 h-3.5 text-amber-400"></i> Live Weather
@@ -1477,7 +1616,7 @@
 
     function buildMessageHTML(msg, idx) {
       if (msg.role === 'user') {
-        const imgs = (msg.images || []).map(src => `<img src="${src}" class="max-h-52 rounded-2xl mb-2 border border-white/10" />`).join('');
+        const imgs = (msg.images || []).map(src => `<img src="${src}" class="max-h-60 rounded-2xl mb-2 border border-white/15" />`).join('');
         return `
           <div class="max-w-3xl mx-auto flex justify-end">
             <div class="max-w-[82%] sm:max-w-[72%] bg-gptComposer text-gray-100 rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed">
@@ -1772,7 +1911,7 @@ ${code}
     }
 
     // ==========================================
-    // STREAMING ENGINE WITH ROLLING CONTEXT & CONNECTORS
+    // STREAMING ENGINE WITH VISION ROUTING & ROLLING CONTEXT
     // ==========================================
     function buildCompressedHistory(messages) {
       if (messages.length <= 24) return messages;
@@ -1796,10 +1935,11 @@ ${code}
       }
 
       const input = document.getElementById('prompt-input');
-      const text = voicePromptOverride !== null ? voicePromptOverride.trim() : input.value.trim();
-      if (!text && state.attachments.length === 0) return;
+      const rawText = voicePromptOverride !== null ? voicePromptOverride.trim() : input.value.trim();
+      if (!rawText && state.attachments.length === 0) return;
 
-      if (text) autoLearnUserPreferences(text);
+      const text = rawText || 'Analyze the attached image(s) and answer thoroughly.';
+      if (rawText) autoLearnUserPreferences(rawText);
 
       if (!state.currentChatId) {
         const newChat = {
@@ -1814,10 +1954,11 @@ ${code}
       const chat = getCurrentChat();
       const images = state.attachments.filter(a => a.type === 'image').map(a => a.dataUrl);
       const textFiles = state.attachments.filter(a => a.type === 'text').map(a => `\n\n--- Attached File: ${a.name} ---\n${a.content.slice(0, 12000)}`).join('');
+      const nonImageNames = state.attachments.filter(a => a.type !== 'image').map(a => a.name);
 
       chat.messages.push({
         role: 'user',
-        displayContent: text + (state.attachments.length ? `\n[Attached: ${state.attachments.map(a => a.name).join(', ')}]` : ''),
+        displayContent: rawText + (nonImageNames.length ? `\n[Attached: ${nonImageNames.join(', ')}]` : ''),
         content: text + textFiles,
         images
       });
@@ -1980,7 +2121,7 @@ ${code}
             const w = chat.messages[assistantIdx].weatherCard;
             chat.messages[assistantIdx].content = `It is currently **${w.tempC}°C (${w.tempF}°F)** in ${w.locationTitle}.`;
           } else {
-            chat.messages[assistantIdx].content = `Request failed (${err.message}). Click **Regenerate** or switch models in the top-left menu.`;
+            chat.messages[assistantIdx].content = `Request failed (${err.message}). Click **Regenerate** or select **Gemini 2.0 Flash (Vision)** in the top-left menu.`;
           }
           renderMessages(true);
         }
@@ -2023,7 +2164,11 @@ ${code}
         })
       ];
 
-      const modelsToTry = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
+      const hasImages = apiMessages.some(m => Array.isArray(m.content));
+      const modelsToTry = hasImages
+        ? [...VISION_MODELS, primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel && !VISION_MODELS.includes(m))]
+        : [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
+
       let response = null;
       let lastErr = '';
 
@@ -2036,7 +2181,7 @@ ${code}
         }
 
         const attemptController = new AbortController();
-        const timeoutId = setTimeout(() => attemptController.abort(), 14000);
+        const timeoutId = setTimeout(() => attemptController.abort(), 16000);
         const onUserAbort = () => attemptController.abort();
         state.abortController.signal.addEventListener('abort', onUserAbort, { once: true });
 
@@ -2097,10 +2242,19 @@ ${code}
       const cleanModel = modelName.includes('gemini') ? modelName.replace('google/', '').replace(':free', '') : 'gemini-2.0-flash';
       const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){cleanModel}:generateContent?key=${encodeURIComponent(state.settings.apiKey)}`;
 
-      const contents = chat.messages.slice(0, -1).slice(-24).map(m => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }]
-      }));
+      const contents = chat.messages.slice(0, -1).slice(-24).map(m => {
+        const parts = [{ text: m.content }];
+        if (m.images && m.images.length > 0) {
+          m.images.forEach(dataUrl => {
+            const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+            if (match) parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
+          });
+        }
+        return {
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts
+        };
+      });
 
       const res = await fetch(url, {
         method: 'POST',
@@ -2268,82 +2422,8 @@ ${code}
     }
 
     // ==========================================
-    // FILE ATTACHMENTS & UI HELPERS
+    // UI HELPERS, CANVAS & MODALS
     // ==========================================
-    async function extractPdfText(arrayBuffer) {
-      if (!window.pdfjsLib) return '';
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '[https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js](https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js)';
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = '';
-      for (let p = 1; p <= Math.min(pdf.numPages, 25); p++) {
-        const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        fullText += `\n--- Page ${p} ---\n` + content.items.map(i => i.str).join(' ');
-      }
-      return fullText;
-    }
-
-    function handleFileSelect(e) {
-      const files = Array.from(e.target.files || []);
-      files.forEach(file => {
-        const reader = new FileReader();
-        if (file.type.startsWith('image/')) {
-          reader.onload = () => {
-            state.attachments.push({ type: 'image', name: file.name, dataUrl: reader.result });
-            renderAttachmentPreview();
-          };
-          reader.readAsDataURL(file);
-        } else if (/\.pdf$/i.test(file.name)) {
-          reader.onload = async (ev) => {
-            const extracted = await extractPdfText(ev.target.result);
-            state.attachments.push({ type: 'text', name: file.name, content: extracted || '[Empty or scanned PDF]' });
-            renderAttachmentPreview();
-          };
-          reader.readAsArrayBuffer(file);
-        } else if (/\.(xlsx|xls)$/i.test(file.name) && window.XLSX) {
-          reader.onload = (ev) => {
-            const wb = XLSX.read(ev.target.result, { type: 'array' });
-            const csvText = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]);
-            const csvName = file.name.replace(/\.(xlsx|xls)$/i, '.csv');
-            state.uploadedDatasets[csvName] = csvText;
-            state.attachments.push({ type: 'text', name: csvName, content: csvText });
-            renderAttachmentPreview();
-          };
-          reader.readAsArrayBuffer(file);
-        } else {
-          reader.onload = () => {
-            state.uploadedDatasets[file.name] = reader.result;
-            state.attachments.push({ type: 'text', name: file.name, content: reader.result });
-            renderAttachmentPreview();
-          };
-          reader.readAsText(file);
-        }
-      });
-      e.target.value = '';
-    }
-
-    function renderAttachmentPreview() {
-      const box = document.getElementById('attachment-preview');
-      if (state.attachments.length === 0) {
-        box.classList.add('hidden');
-        box.classList.remove('flex');
-        return;
-      }
-      box.classList.remove('hidden');
-      box.classList.add('flex');
-      box.innerHTML = state.attachments.map((att, i) => `
-        <div class="flex items-center gap-2 bg-gptComposer border border-white/15 px-3 py-1 rounded-full text-xs text-gray-200">
-          <span class="truncate max-w-[150px]">${escapeHtml(att.name)}</span>
-          <button onclick="removeAttachment(${i})" class="text-gptMuted hover:text-white">&times;</button>
-        </div>
-      `).join('');
-    }
-
-    function removeAttachment(i) {
-      state.attachments.splice(i, 1);
-      renderAttachmentPreview();
-    }
-
     function setGenerating(flag) {
       state.isGenerating = flag;
       if (flag) startLoaderQuipCycle();
