@@ -301,7 +301,7 @@
               <textarea
                 id="prompt-input"
                 rows="1"
-                placeholder="Ask anything, upload PDF/CSV/images, or start a quiz..."
+                placeholder="Ask anything, check live weather/timezones, or start a quiz..."
                 onkeydown="handleInputKeydown(event)"
                 oninput="autoResizeTextarea(this)"
                 class="w-full bg-transparent text-[15px] text-gray-100 placeholder-gptMuted px-1.5 py-1 resize-none focus:outline-none max-h-48 leading-relaxed"
@@ -352,7 +352,7 @@
             </div>
 
             <div class="flex items-center justify-between text-[11px] text-gptMuted mt-2 px-1">
-              <span>Asta Pro • Live Timezones, Weather, KaTeX Math & PDF Reader</span>
+              <span>Asta Pro • Live Weather Cards, Timezones, KaTeX Math & PDF Reader</span>
               <span id="mobile-depth-indicator" class="sm:hidden text-gray-300 cursor-pointer underline" onclick="cycleResponseDepth()">Style: Balanced</span>
             </div>
           </div>
@@ -561,11 +561,12 @@
       'Core Behavior:',
       '- Start immediately with the answer in sentence 1—never use robotic openers or padded summary closings.',
       '- You have full access to the user live local clock, timezone, world clocks, live local weather, and requested city weather provided in the Live Environment Context—use those exact numbers directly whenever asked about time, date, time zones, or weather.',
+      '- When a Live Weather Card is displayed in the UI, keep your text summary concise (1 sentence stating the current temperature in °C and °F and city) so the visual card shines.',
       '- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases candidly, and reason systematically.'
     ].join('\n');
 
     const BUILTIN_GPTS = [
-      { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with live time, weather, quizzes & code tools.', prompt: 'You are Asta Pro, a sharp, autonomous reasoning assistant.\n' + CORE_LOGIC_DIRECTIVE },
+      { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with live weather cards, timezones, quizzes & code tools.', prompt: 'You are Asta Pro, a sharp, autonomous reasoning assistant.\n' + CORE_LOGIC_DIRECTIVE },
       { id: 'quiz-master', name: 'Interactive Quiz Master', desc: 'Conducts 1-by-1 adaptive MCQ drills with instant grading & score tracking.', prompt: 'You are an interactive Quiz Master. Ask ONE multiple-choice question at a time with options formatted strictly as A., B., C., D. on separate lines. Wait for the user selection, grade it clearly, explain why, track their score, and ask the next question.\n' + CORE_LOGIC_DIRECTIVE },
       { id: 'data-analyst', name: 'Data Analyst (Python)', desc: 'Analyzes CSV/Excel datasets and writes runnable matplotlib charts.', prompt: 'You are an expert Python Data Analyst. Write self-contained Python code using pandas/matplotlib/numpy (rendering plots via plt.show()) so it runs directly in the browser sandbox.\n' + CORE_LOGIC_DIRECTIVE },
       { id: 'code-architect', name: 'Software Architect', desc: 'Full-stack engineering, debugging, and live HTML/JS apps.', prompt: 'You are a principal software architect. Deliver complete, bug-free, production-grade code without placeholders.\n' + CORE_LOGIC_DIRECTIVE }
@@ -595,6 +596,7 @@
         lat: null,
         lon: null,
         weatherSummary: 'Unavailable',
+        latestWeatherCard: null,
         battery: 'Unknown'
       },
       features: { search: false, think: false, quiz: false, image: false },
@@ -629,7 +631,7 @@
     }
 
     // ==========================================
-    // 2. LIVE TIMEZONES, WEATHER & DEVICE CONTEXT
+    // 2. LIVE TIMEZONES, WEATHER CARD & DEVICE CONTEXT
     // ==========================================
     const WMO_CODES = {
       0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
@@ -689,20 +691,60 @@
       setInterval(update, 1000);
     }
 
-    async function fetchWeatherByCoords(lat, lon, label = '') {
+    async function getStructuredWeather(lat, lon, locationTitle, isPrecise = false) {
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
-        const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+        const res = await fetch(url, { signal: AbortSignal.timeout(4500) });
         if (!res.ok) return null;
         const data = await res.json();
         const cur = data.current;
         const daily = data.daily;
-        const cond = WMO_CODES[cur.weather_code] || `Code ${cur.weather_code}`;
-        const minMax = daily ? ` (High ${daily.temperature_2m_max[0]}°C / Low ${daily.temperature_2m_min[0]}°C)` : '';
-        return `${label ? label + ': ' : ''}${cur.temperature_2m}°C (Feels like ${cur.apparent_temperature}°C), ${cond}, Humidity ${cur.relative_humidity_2m}%, Wind ${cur.wind_speed_10m} km/h${minMax} [Timezone: ${data.timezone}]`;
+        const cond = WMO_CODES[cur.weather_code] || 'Partly cloudy';
+
+        const probs = data.hourly?.precipitation_probability || [];
+        const times = data.hourly?.time || [];
+        const nowHour = new Date().getHours();
+        let rainNote = 'No major rain expected in the next few hours.';
+        for (let i = nowHour; i < Math.min(probs.length, nowHour + 8); i++) {
+          if (probs[i] >= 35 && times[i]) {
+            const hr = new Date(times[i]).toLocaleTimeString([], { hour: 'numeric', hour12: true });
+            rainNote = `Rain showers possible around ${hr} (${probs[i]}% chance).`;
+            break;
+          }
+        }
+
+        const localDateStr = new Intl.DateTimeFormat('en-US', {
+          weekday: 'long', day: 'numeric', month: 'long',
+          hour: 'numeric', minute: '2-digit', hour12: true,
+          timeZone: data.timezone
+        }).format(new Date()).replace(' at ', ' · ');
+
+        const tempC = Math.round(cur.temperature_2m);
+        const tempF = Math.round((cur.temperature_2m * 9) / 5 + 32);
+
+        return {
+          locationTitle,
+          tempC,
+          tempF,
+          condition: cond,
+          dateTimeStr: localDateStr,
+          highC: Math.round(daily.temperature_2m_max[0]),
+          lowC: Math.round(daily.temperature_2m_min[0]),
+          humidity: cur.relative_humidity_2m,
+          windKmh: Math.round(cur.wind_speed_10m),
+          rainNote,
+          isPrecise,
+          textSummary: `${locationTitle}: ${tempC}°C (${tempF}°F), ${cond}, High ${Math.round(daily.temperature_2m_max[0])}°C / Low ${Math.round(daily.temperature_2m_min[0])}°C, ${rainNote}`
+        };
       } catch (_) {
         return null;
       }
+    }
+
+    async function fetchWeatherByCoords(lat, lon, label = '', isPrecise = false) {
+      const card = await getStructuredWeather(lat, lon, label || 'Local Area', isPrecise);
+      if (card) state.env.latestWeatherCard = card;
+      return card ? card.textSummary : null;
     }
 
     async function fetchWeatherForCity(cityName) {
@@ -712,12 +754,10 @@
         const geo = await geoRes.json();
         const place = geo.results?.[0];
         if (!place) return null;
-        const label = `${place.name}${place.admin1 ? ', ' + place.admin1 : ''}, ${place.country}`;
-        const weather = await fetchWeatherByCoords(place.latitude, place.longitude, label);
-        const localTime = new Intl.DateTimeFormat('en-US', {
-          weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: true, timeZone: place.timezone
-        }).format(new Date());
-        return weather ? `${weather} | Local time in ${place.name}: ${localTime}` : null;
+        const label = `${place.name}, ${place.country}`;
+        const card = await getStructuredWeather(place.latitude, place.longitude, label, true);
+        if (card) state.env.latestWeatherCard = card;
+        return card ? card.textSummary : null;
       } catch (_) {
         return null;
       }
@@ -743,11 +783,12 @@
             state.env.country = ip.country_name || '';
             state.env.lat = ip.latitude;
             state.env.lon = ip.longitude;
-            const locLabel = [ip.city, ip.region, ip.country_name].filter(Boolean).join(', ');
-            const summary = await fetchWeatherByCoords(ip.latitude, ip.longitude, locLabel);
-            if (summary) {
+            const locLabel = [ip.city, ip.country_name].filter(Boolean).join(', ');
+            const summary = await fetchWeatherByCoords(ip.latitude, ip.longitude, locLabel, false);
+            if (summary && state.env.latestWeatherCard) {
               state.env.weatherSummary = summary;
-              if (wEl) wEl.textContent = `${ip.city || 'Local'}: ${summary.split(': ')[1]?.split(',')[0] || ''} · ${summary.split(', ')[1] || ''}`;
+              const c = state.env.latestWeatherCard;
+              if (wEl) wEl.textContent = `${ip.city || 'Local'}: ${c.tempC}°C · ${c.condition}`;
             }
           }
         } catch (_) {
@@ -759,10 +800,11 @@
         navigator.geolocation.getCurrentPosition(async (pos) => {
           state.env.lat = pos.coords.latitude;
           state.env.lon = pos.coords.longitude;
-          const summary = await fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, 'Exact GPS Location');
-          if (summary) {
+          const summary = await fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, 'Precise GPS Location', true);
+          if (summary && state.env.latestWeatherCard) {
             state.env.weatherSummary = summary;
-            if (wEl) wEl.textContent = summary.replace('Exact GPS Location: ', '').split(',')[0] + ' · GPS';
+            const c = state.env.latestWeatherCard;
+            if (wEl) wEl.textContent = `GPS: ${c.tempC}°C · ${c.condition}`;
           }
         }, resolveViaIP, { timeout: 5000 });
       } else {
@@ -1022,7 +1064,7 @@
     }
 
     // ==========================================
-    // 5. INTERACTIVE GRIMOIRE LOADER, QUIZ CARDS & MESSAGES
+    // 5. INTERACTIVE WEATHER CARD, LOADER & MESSAGES
     // ==========================================
     const ASTA_LOADING_QUIPS = [
       'Channeling the 5-leaf grimoire...',
@@ -1115,6 +1157,87 @@
       }
     }
 
+    function buildWeatherCardHTML(w, msgIdx) {
+      if (!w) return '';
+      const iconName = /rain|drizzle|thunder/i.test(w.condition)
+        ? 'cloud-rain'
+        : /clear/i.test(w.condition)
+        ? 'sun'
+        : 'cloud-sun';
+
+      return `
+        <div class="my-3 rounded-2xl bg-[#171717] border border-white/15 p-4 sm:p-5 max-w-xl shadow-md">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-semibold text-white">${escapeHtml(w.locationTitle)}</span>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+              Live weather
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between py-2">
+            <div class="flex items-center gap-4">
+              <span class="text-3xl sm:text-4xl font-semibold text-white tracking-tight">${w.tempC}°C</span>
+              <div>
+                <div class="text-sm font-medium text-gray-100">${escapeHtml(w.condition)}</div>
+                <div class="text-xs text-gptMuted mt-0.5">${escapeHtml(w.dateTimeStr)}</div>
+              </div>
+            </div>
+            <i data-lucide="${iconName}" class="w-9 h-9 text-gray-300 stroke-[1.75]"></i>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 pt-4 mt-3 border-t border-white/10 text-xs">
+            <div>
+              <div class="text-gptMuted">Today's high</div>
+              <div class="text-sm font-semibold text-white mt-0.5">${w.highC}°C</div>
+            </div>
+            <div>
+              <div class="text-gptMuted">Tonight's low</div>
+              <div class="text-sm font-semibold text-white mt-0.5">${w.lowC}°C</div>
+            </div>
+          </div>
+
+          <p class="text-xs text-gray-300 mt-3.5">${escapeHtml(w.rainNote)}</p>
+        </div>
+        ${!w.isPrecise ? `
+          <button onclick="upgradeWeatherToPreciseGPS(${msgIdx})" class="inline-flex items-center gap-1.5 text-xs text-gray-300 hover:text-white underline underline-offset-4 mt-1 mb-2 cursor-pointer">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Use precise location
+          </button>
+        ` : ''}
+      `;
+    }
+
+    function upgradeWeatherToPreciseGPS(msgIdx) {
+      if (!navigator.geolocation) return alert('Geolocation is not supported in this browser.');
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        state.env.lat = latitude;
+        state.env.lon = longitude;
+
+        let cityTitle = 'Precise GPS Location';
+        try {
+          const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`, { signal: AbortSignal.timeout(3500) });
+          if (rev.ok) {
+            const loc = await rev.json();
+            const city = loc.address?.city || loc.address?.town || loc.address?.suburb || loc.address?.county || '';
+            const country = loc.address?.country || '';
+            if (city) cityTitle = `${city}${country ? ', ' + country : ''}`;
+          }
+        } catch (_) {}
+
+        const card = await getStructuredWeather(latitude, longitude, cityTitle, true);
+        const chat = getCurrentChat();
+        if (card && chat?.messages[msgIdx]) {
+          state.env.weatherSummary = card.textSummary;
+          chat.messages[msgIdx].weatherCard = card;
+          chat.messages[msgIdx].content = `It's currently **${card.tempC}°C (${card.tempF}°F)** in ${card.locationTitle}.`;
+          persistChats();
+          renderMessages(true);
+        }
+      }, () => {
+        alert('Location permission was denied. Enable Location access in your browser bar to use precise GPS.');
+      }, { timeout: 6000 });
+    }
+
     function renderMessages(preserveScroll = false) {
       const container = document.getElementById('messages-container');
       const prevScrollTop = container.scrollTop;
@@ -1132,8 +1255,8 @@
             </h1>
             <p class="text-xs text-gptMuted mb-6">Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span> • Style: <span class="text-gray-300 font-medium capitalize">${state.memory.responseDepth}</span></p>
             <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
-              <button onclick="useStarterPrompt('What is my current local time, current date, and live weather here?')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="cloud-sun" class="w-3.5 h-3.5 text-amber-400"></i> Time & Weather
+              <button onclick="useStarterPrompt('What is the current temperature and live weather here?')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="cloud-sun" class="w-3.5 h-3.5 text-amber-400"></i> Live Weather
               </button>
               <button onclick="useStarterPrompt('Conduct an interactive 1-question-at-a-time MCQ quiz on chemistry & general science.', 'quiz')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="help-circle" class="w-3.5 h-3.5 text-sky-400"></i> Take an MCQ quiz
@@ -1201,6 +1324,8 @@
         ? (window.marked ? marked.parse(msg.content) : escapeHtml(msg.content))
         : createCreativeLoaderHTML();
 
+      const weatherBlock = msg.weatherCard ? buildWeatherCardHTML(msg.weatherCard, idx) : '';
+
       const actionChips = msg.content ? `
         <div class="flex flex-wrap items-center gap-1.5 mt-3">
           <button onclick="chooseAnswerStyle('short')" class="px-2.5 py-1 rounded-full bg-gptComposer/80 hover:bg-white/15 border border-white/10 text-[11px] text-gray-300 hover:text-white transition cursor-pointer" title="Condense into short bullets & save preference">
@@ -1236,6 +1361,7 @@
           </div>
           <div class="flex-1 min-w-0">
             <div class="prose max-w-none">${rendered}</div>
+            ${weatherBlock}
             ${actionChips}
           </div>
         </div>
@@ -1458,7 +1584,7 @@ ${code}
     }
 
     // ==========================================
-    // 7. FAST STREAMING ENGINE WITH LIVE TIME & WEATHER
+    // 7. FAST STREAMING ENGINE WITH LIVE WEATHER CARD
     // ==========================================
     async function handleSendOrStop(voicePromptOverride = null) {
       if (state.isGenerating) {
@@ -1542,13 +1668,31 @@ ${code}
         `- Device Battery: ${state.env.battery} | Online: ${navigator.onLine ? 'Yes' : 'Offline'}`
       ].join('\n');
 
-      const cityMatch = promptText.match(/\b(?:weather|temperature|forecast|climate|time)\s+(?:in|at|for|of)\s+([a-zA-Z\s]{2,28})/i);
+      // Check for city-specific weather/time query
+      let fetchedCityCard = null;
+      const cityMatch = promptText.match(/\b(?:weather|temperature|temp|forecast|climate|time)\s+(?:in|at|for|of)\s+([a-zA-Z\s]{2,28})/i);
       if (cityMatch && cityMatch[1]) {
         const targetCity = cityMatch[1].replace(/\b(right now|today|tomorrow|please|currently)\b/gi, '').trim();
         if (targetCity.length >= 2) {
           const cityWeather = await fetchWeatherForCity(targetCity);
           if (cityWeather) {
             liveEnvBlock += `\n- Requested City Live Data: ${cityWeather}`;
+            fetchedCityCard = state.env.latestWeatherCard ? { ...state.env.latestWeatherCard } : null;
+          }
+        }
+      }
+
+      // Attach visual ChatGPT-style weather card when weather/temp is requested
+      const isWeatherAsk = /\b(weather|temp|temperature|forecast|rain|humid|climate|hot|cold)\b/i.test(promptText);
+      if (isWeatherAsk) {
+        if (fetchedCityCard) {
+          chat.messages[assistantIdx].weatherCard = fetchedCityCard;
+        } else {
+          if (!state.env.latestWeatherCard && state.env.lat && state.env.lon) {
+            await fetchWeatherByCoords(state.env.lat, state.env.lon, [state.env.city, state.env.country].filter(Boolean).join(', '), false);
+          }
+          if (state.env.latestWeatherCard) {
+            chat.messages[assistantIdx].weatherCard = { ...state.env.latestWeatherCard };
           }
         }
       }
@@ -1623,7 +1767,12 @@ ${code}
         }
       } catch (err) {
         if (err.name !== 'AbortError') {
-          chat.messages[assistantIdx].content = `Request failed (${err.message}). Click **Regenerate** or switch models in the top-left menu.`;
+          if (chat.messages[assistantIdx].weatherCard) {
+            const w = chat.messages[assistantIdx].weatherCard;
+            chat.messages[assistantIdx].content = `It's currently **${w.tempC}°C (${w.tempF}°F)** in ${w.locationTitle}.`;
+          } else {
+            chat.messages[assistantIdx].content = `Request failed (${err.message}). Click **Regenerate** or switch models in the top-left menu.`;
+          }
           renderMessages(true);
         }
       } finally {
