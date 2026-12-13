@@ -130,6 +130,29 @@
       animation: orb-breathe 2.4s ease-in-out infinite;
     }
   </style>
+  /* Interactive Grimoire Loading Animation */
+    @keyframes spin-slow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes spin-reverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes spark-float {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+    .asta-orbit-outer { animation: spin-slow 3s linear infinite; }
+    .asta-orbit-inner { animation: spin-reverse 2s linear infinite; }
+    .asta-spark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: spark-float 0.65s ease-out forwards;
+    }
 </head>
 <body class="h-[100dvh] flex overflow-hidden selection:bg-white/20 selection:text-white">
 
