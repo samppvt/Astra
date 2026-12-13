@@ -557,16 +557,18 @@
       'nvidia/nemotron-3-ultra-550b-a55b:free'
     ];
 
-    const CORE_LOGIC_DIRECTIVE = `Core Behavior:
-- Start immediately with the answer in sentence 1—never use robotic openers or padded summary closings.
-- You have full access to the user's live local clock, timezone, world clocks, live local weather, and requested city weather provided in the Live Environment Context—use those exact numbers directly whenever asked about time, date, time zones, or weather.
-- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases candidly, and reason systematically.`;
+    const CORE_LOGIC_DIRECTIVE = [
+      'Core Behavior:',
+      '- Start immediately with the answer in sentence 1—never use robotic openers or padded summary closings.',
+      '- You have full access to the user live local clock, timezone, world clocks, live local weather, and requested city weather provided in the Live Environment Context—use those exact numbers directly whenever asked about time, date, time zones, or weather.',
+      '- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases candidly, and reason systematically.'
+    ].join('\n');
 
     const BUILTIN_GPTS = [
-      { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with live time, weather, quizzes & code tools.', prompt: `You are Asta Pro, a sharp, autonomous reasoning assistant.\n${CORE_LOGIC_DIRECTIVE}` },
-      { id: 'quiz-master', name: 'Interactive Quiz Master', desc: 'Conducts 1-by-1 adaptive MCQ drills with instant grading & score tracking.', prompt: `You are an interactive Quiz Master. Ask ONE multiple-choice question at a time with options formatted strictly as A., B., C., D. on separate lines. Wait for the user's selection, grade it clearly, explain why, track their score, and ask the next question.\n${CORE_LOGIC_DIRECTIVE}` },
-      { id: 'data-analyst', name: 'Data Analyst (Python)', desc: 'Analyzes CSV/Excel datasets and writes runnable matplotlib charts.', prompt: `You are an expert Python Data Analyst. Write self-contained Python code using pandas/matplotlib/numpy (rendering plots via plt.show()) so it runs directly in the browser sandbox.\n${CORE_LOGIC_DIRECTIVE}` },
-      { id: 'code-architect', name: 'Software Architect', desc: 'Full-stack engineering, debugging, and live HTML/JS apps.', prompt: `You are a principal software architect. Deliver complete, bug-free, production-grade code without placeholders.\n${CORE_LOGIC_DIRECTIVE}` }
+      { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with live time, weather, quizzes & code tools.', prompt: 'You are Asta Pro, a sharp, autonomous reasoning assistant.\n' + CORE_LOGIC_DIRECTIVE },
+      { id: 'quiz-master', name: 'Interactive Quiz Master', desc: 'Conducts 1-by-1 adaptive MCQ drills with instant grading & score tracking.', prompt: 'You are an interactive Quiz Master. Ask ONE multiple-choice question at a time with options formatted strictly as A., B., C., D. on separate lines. Wait for the user selection, grade it clearly, explain why, track their score, and ask the next question.\n' + CORE_LOGIC_DIRECTIVE },
+      { id: 'data-analyst', name: 'Data Analyst (Python)', desc: 'Analyzes CSV/Excel datasets and writes runnable matplotlib charts.', prompt: 'You are an expert Python Data Analyst. Write self-contained Python code using pandas/matplotlib/numpy (rendering plots via plt.show()) so it runs directly in the browser sandbox.\n' + CORE_LOGIC_DIRECTIVE },
+      { id: 'code-architect', name: 'Software Architect', desc: 'Full-stack engineering, debugging, and live HTML/JS apps.', prompt: 'You are a principal software architect. Deliver complete, bug-free, production-grade code without placeholders.\n' + CORE_LOGIC_DIRECTIVE }
     ];
 
     let state = {
@@ -607,16 +609,24 @@
 
     if (!state.memory.responseDepth) state.memory.responseDepth = 'balanced';
 
-    marked.setOptions({
-      breaks: true,
-      gfm: true,
-      highlight: function (code, lang) {
-        if (lang && hljs.getLanguage(lang)) {
-          return hljs.highlight(code, { language: lang }).value;
+    if (window.marked) {
+      marked.setOptions({
+        breaks: true,
+        gfm: true,
+        highlight: function (code, lang) {
+          if (window.hljs && lang && hljs.getLanguage(lang)) {
+            return hljs.highlight(code, { language: lang }).value;
+          }
+          return window.hljs ? hljs.highlightAuto(code).value : code;
         }
-        return hljs.highlightAuto(code).value;
+      });
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
       }
-    });
+    }
 
     // ==========================================
     // 2. LIVE TIMEZONES, WEATHER & DEVICE CONTEXT
@@ -764,19 +774,23 @@
     // 3. INITIALIZATION, PREFERENCES & SCROLL LOCK
     // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      syncSettingsUI();
-      syncResponseDepthUI();
-      renderChatList();
-      renderGPTsModal();
-      updateMemoryBadge();
-      startSidebarClock();
-      refreshLiveEnvironment(false);
+      try {
+        refreshIcons();
+        syncSettingsUI();
+        syncResponseDepthUI();
+        renderChatList();
+        renderGPTsModal();
+        updateMemoryBadge();
+        startSidebarClock();
+        refreshLiveEnvironment(false);
 
-      if (state.currentChatId && state.chats.some(c => c.id === state.currentChatId)) {
-        loadChat(state.currentChatId);
-      } else {
-        renderMessages();
+        if (state.currentChatId && state.chats.some(c => c.id === state.currentChatId)) {
+          loadChat(state.currentChatId);
+        } else {
+          renderMessages();
+        }
+      } catch (err) {
+        console.error('Asta init error:', err);
       }
     });
 
@@ -952,7 +966,7 @@
           </div>
         `;
       }).join('');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function getAllGPTs() {
@@ -998,7 +1012,7 @@
       const prompt = document.getElementById('new-gpt-prompt').value.trim();
       if (!name || !prompt) return alert('Enter a GPT name and system instructions.');
 
-      const newGpt = { id: 'gpt_' + Date.now(), name, desc, prompt: `${prompt}\n${CORE_LOGIC_DIRECTIVE}` };
+      const newGpt = { id: 'gpt_' + Date.now(), name, desc, prompt: prompt + '\n' + CORE_LOGIC_DIRECTIVE };
       state.customGPTs.push(newGpt);
       localStorage.setItem('asta_custom_gpts', JSON.stringify(state.customGPTs));
       document.getElementById('new-gpt-name').value = '';
@@ -1118,7 +1132,7 @@
             </h1>
             <p class="text-xs text-gptMuted mb-6">Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span> • Style: <span class="text-gray-300 font-medium capitalize">${state.memory.responseDepth}</span></p>
             <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
-              <button onclick="useStarterPrompt('What is my current local time, today\\'s date, and the current weather here?')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+              <button onclick="useStarterPrompt('What is my current local time, current date, and live weather here?')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="cloud-sun" class="w-3.5 h-3.5 text-amber-400"></i> Time & Weather
               </button>
               <button onclick="useStarterPrompt('Conduct an interactive 1-question-at-a-time MCQ quiz on chemistry & general science.', 'quiz')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
@@ -1133,7 +1147,7 @@
             </div>
           </div>
         `;
-        lucide.createIcons();
+        refreshIcons();
         return;
       }
 
@@ -1141,7 +1155,7 @@
       enhanceCodeBlocks(container);
       enhanceInteractiveQuizAndPills(container);
       renderMathInContainer(container);
-      lucide.createIcons();
+      refreshIcons();
 
       if (preserveScroll || state.isUserScrolledUp) {
         container.scrollTop = prevScrollTop;
@@ -1184,7 +1198,7 @@
       }
 
       const rendered = msg.content
-        ? marked.parse(msg.content)
+        ? (window.marked ? marked.parse(msg.content) : escapeHtml(msg.content))
         : createCreativeLoaderHTML();
 
       const actionChips = msg.content ? `
@@ -1265,7 +1279,7 @@
               btn.classList.remove('opacity-50');
               btn.classList.add('border-sky-400', 'bg-sky-500/20');
               if (!state.features.quiz) toggleFeature('quiz');
-              sendQuickFollowUp(`My answer is ${letter} (${label}). Grade it, explain why in the user's preferred style, and ask the next question.`);
+              sendQuickFollowUp(`My answer is ${letter} (${label}). Grade it, explain why in my preferred style, and ask the next question.`);
             };
             btnGroup.appendChild(btn);
             node.style.display = 'none';
@@ -1519,12 +1533,14 @@ ${code}
       const promptText = lastUserMsg?.content || '';
 
       const timeInfo = getLiveTimeSnapshot();
-      let liveEnvBlock = `Live Environment Context:
-- User Local Date & Time: ${timeInfo.localFull}
-- User IANA Timezone: ${timeInfo.localTZ}
-- World Clocks Right Now: ${timeInfo.worldClocks}
-- User Local Weather: ${state.env.weatherSummary}
-- Device Battery: ${state.env.battery} | Online: ${navigator.onLine ? 'Yes' : 'Offline'}`;
+      let liveEnvBlock = [
+        'Live Environment Context:',
+        `- User Local Date & Time: ${timeInfo.localFull}`,
+        `- User IANA Timezone: ${timeInfo.localTZ}`,
+        `- World Clocks Right Now: ${timeInfo.worldClocks}`,
+        `- User Local Weather: ${state.env.weatherSummary}`,
+        `- Device Battery: ${state.env.battery} | Online: ${navigator.onLine ? 'Yes' : 'Offline'}`
+      ].join('\n');
 
       const cityMatch = promptText.match(/\b(?:weather|temperature|forecast|climate|time)\s+(?:in|at|for|of)\s+([a-zA-Z\s]{2,28})/i);
       if (cityMatch && cityMatch[1]) {
@@ -1572,15 +1588,17 @@ ${code}
         systemParts.push('Deep Reason Mode: Break down your logical steps, verify edge cases, and present an authoritative final answer.');
       }
       if (state.features.quiz) {
-        systemParts.push(`Interactive Quiz Mode Enabled:
-- Conduct an interactive quiz ONE question at a time. Never reveal the answer in the same message as the question.
-- Format the 4 choices strictly on separate lines as:
-A. [Option A]
-B. [Option B]
-C. [Option C]
-D. [Option D]
-- End with "Click an option below:" so the UI renders interactive buttons.
-- When the user selects an option, state whether they are Correct or Incorrect, explain why according to their saved length preference, display their running score (e.g., Score: 1/1), and present the next question.`);
+        systemParts.push([
+          'Interactive Quiz Mode Enabled:',
+          '- Conduct an interactive quiz ONE question at a time. Never reveal the answer in the same message as the question.',
+          '- Format the 4 choices strictly on separate lines as:',
+          'A. [Option A]',
+          'B. [Option B]',
+          'C. [Option C]',
+          'D. [Option D]',
+          '- End with "Click an option below:" so the UI renders interactive buttons.',
+          '- When the user selects an option, state whether they are Correct or Incorrect, explain why according to their saved length preference, display their running score (e.g., Score: 1/1), and present the next question.'
+        ].join('\n'));
       }
       if (webContext) {
         systemParts.push(`Real-Time Web & URL Context:\n${webContext}`);
@@ -1743,7 +1761,7 @@ D. [Option D]
       const target = proseNodes[proseNodes.length - 1];
       if (target) {
         const prevTop = container.scrollTop;
-        target.innerHTML = marked.parse(content);
+        target.innerHTML = window.marked ? marked.parse(content) : escapeHtml(content);
         renderMathInContainer(target);
         if (state.isUserScrolledUp) {
           container.scrollTop = prevTop;
@@ -1972,8 +1990,8 @@ D. [Option D]
       if (flag) startLoaderQuipCycle();
       else stopLoaderQuipCycle();
       const icon = document.getElementById('send-icon');
-      icon.setAttribute('data-lucide', flag ? 'square' : 'arrow-up');
-      lucide.createIcons();
+      if (icon) icon.setAttribute('data-lucide', flag ? 'square' : 'arrow-up');
+      refreshIcons();
     }
 
     function toggleFeature(feat) {
