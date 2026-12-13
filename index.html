@@ -38,13 +38,14 @@
     };
   </script>
 
-  <!-- Fonts, Markdown, Syntax Highlighting & Icons -->
+  <!-- Fonts, Markdown, Syntax Highlighting, SheetJS & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
@@ -55,33 +56,31 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #3A3A3A; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #525252; }
 
-    /* Clean ChatGPT-style Prose */
     .prose {
       color: #ECECEC;
       font-size: 0.965rem;
       line-height: 1.7;
     }
-    .prose p { margin-bottom: 1rem; }
+    .prose p { margin-bottom: 0.9rem; }
     .prose p:last-child { margin-bottom: 0; }
     .prose h1, .prose h2, .prose h3 {
       color: #FFFFFF;
       font-weight: 600;
-      margin-top: 1.35rem;
-      margin-bottom: 0.6rem;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
     }
-    .prose h1 { font-size: 1.35rem; }
-    .prose h2 { font-size: 1.15rem; }
-    .prose h3 { font-size: 1.02rem; }
-    .prose ul, .prose ol { margin: 0.6rem 0 1rem 1.4rem; }
+    .prose h1 { font-size: 1.3rem; }
+    .prose h2 { font-size: 1.12rem; }
+    .prose h3 { font-size: 1rem; }
+    .prose ul, .prose ol { margin: 0.5rem 0 0.9rem 1.35rem; }
     .prose ul { list-style-type: disc; }
     .prose ol { list-style-type: decimal; }
-    .prose li { margin-bottom: 0.35rem; }
+    .prose li { margin-bottom: 0.3rem; }
     .prose strong { color: #FFFFFF; font-weight: 600; }
     .prose a { color: #60A5FA; text-decoration: underline; text-underline-offset: 2px; }
     .prose pre {
@@ -89,7 +88,7 @@
       border: 1px solid #303030;
       border-radius: 0.75rem;
       padding: 0;
-      margin: 1rem 0;
+      margin: 0.9rem 0;
       overflow: hidden;
     }
     .prose code:not(pre code) {
@@ -103,12 +102,12 @@
     .prose table {
       width: 100%;
       border-collapse: collapse;
-      margin: 1rem 0;
+      margin: 0.9rem 0;
       font-size: 0.875rem;
     }
     .prose th, .prose td {
       border: 1px solid #383838;
-      padding: 0.55rem 0.75rem;
+      padding: 0.5rem 0.75rem;
       text-align: left;
     }
     .prose th {
@@ -120,21 +119,15 @@
       border-left: 3px solid #525252;
       padding-left: 0.9rem;
       color: #B4B4B4;
-      margin: 0.85rem 0;
+      margin: 0.8rem 0;
     }
 
-    @keyframes pulse-ring {
-      0% { transform: scale(0.95); opacity: 0.75; }
-      70% { transform: scale(1.15); opacity: 0; }
-      100% { transform: scale(0.95); opacity: 0; }
+    @keyframes orb-breathe {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(255,255,255,0.2); }
+      50% { transform: scale(1.08); box-shadow: 0 0 55px rgba(96,165,250,0.45); }
     }
-    .recording-ring::before {
-      content: '';
-      position: absolute;
-      inset: -3px;
-      border-radius: 9999px;
-      border: 2px solid #ef4444;
-      animation: pulse-ring 1.4s infinite;
+    .voice-orb {
+      animation: orb-breathe 2.4s ease-in-out infinite;
     }
   </style>
 </head>
@@ -145,12 +138,12 @@
 
   <!-- Left Sidebar -->
   <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[260px] bg-gptSidebar flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
-    <!-- Top Sidebar Actions -->
+    <!-- Top Sidebar Bar -->
     <div class="h-14 px-3 flex items-center justify-between">
       <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition" title="Close sidebar">
         <i data-lucide="panel-left-close" class="w-5 h-5"></i>
       </button>
-      <button onclick="createNewChat()" class="flex-1 lg:flex-none flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-sm font-medium text-gray-200 hover:bg-gptHover transition w-full cursor-pointer">
+      <button onclick="createNewChat()" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-sm font-medium text-gray-200 hover:bg-gptHover transition w-full cursor-pointer">
         <span class="flex items-center gap-2.5">
           <img src="icon-192.png" alt="Asta" class="w-6 h-6 rounded-full object-cover bg-black border border-white/15" onerror="this.style.display='none'" />
           <span>New chat</span>
@@ -159,31 +152,39 @@
       </button>
     </div>
 
-    <!-- Search Input -->
-    <div class="px-3 pb-2">
-      <div class="relative">
-        <i data-lucide="search" class="w-3.5 h-3.5 text-gptMuted absolute left-3 top-1/2 -translate-y-1/2"></i>
+    <!-- Explore GPTs & Search -->
+    <div class="px-2.5 pb-2 space-y-1">
+      <button onclick="openModal('gpts-modal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] font-medium text-gray-200 hover:bg-gptHover transition cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <i data-lucide="layout-grid" class="w-4 h-4 text-gptMuted"></i>
+          <span>Explore GPTs</span>
+        </span>
+        <span id="active-gpt-pill" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-gray-300 truncate max-w-[85px]">Default</span>
+      </button>
+
+      <div class="relative pt-1">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-gptMuted absolute left-3 top-1/2 -translate-y-1/2 mt-0.5"></i>
         <input id="chat-search" type="text" oninput="renderChatList()" placeholder="Search chats" class="w-full bg-transparent hover:bg-gptHover/60 focus:bg-gptComposer border border-transparent focus:border-gptBorder rounded-lg pl-8 pr-3 py-1.5 text-xs text-gray-200 placeholder-gptMuted focus:outline-none transition" />
       </div>
     </div>
 
-    <!-- Conversation History -->
+    <!-- Chat History -->
     <div class="px-3 pt-2 pb-1">
       <span class="text-[11px] font-medium text-gptMuted px-2">Chats</span>
     </div>
     <div id="chat-list" class="flex-1 overflow-y-auto px-2 space-y-0.5"></div>
 
-    <!-- Bottom Utility Menu -->
+    <!-- Bottom Sidebar Controls -->
     <div class="p-2 border-t border-white/10 space-y-0.5 text-xs">
       <button onclick="openModal('memory-modal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-gray-300 hover:bg-gptHover transition cursor-pointer">
-        <span class="flex items-center gap-2.5"><i data-lucide="brain" class="w-4 h-4 text-gptMuted"></i> Custom instructions</span>
+        <span class="flex items-center gap-2.5"><i data-lucide="brain" class="w-4 h-4 text-gptMuted"></i> Memory & Instructions</span>
         <span id="memory-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 text-gray-300">0</span>
       </button>
-      <button onclick="exportCurrentChat()" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-gray-300 hover:bg-gptHover transition cursor-pointer">
-        <i data-lucide="download" class="w-4 h-4 text-gptMuted"></i> Export Markdown
+      <button onclick="openModal('workspace-modal')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-gray-300 hover:bg-gptHover transition cursor-pointer">
+        <i data-lucide="folder-sync" class="w-4 h-4 text-gptMuted"></i> Workspace Backup / Share
       </button>
       <button onclick="openModal('settings-modal')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-gray-300 hover:bg-gptHover transition cursor-pointer">
-        <span class="flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4 text-gptMuted"></i> API & Settings</span>
+        <span class="flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4 text-gptMuted"></i> API & Model Settings</span>
         <span id="connection-dot" class="w-2 h-2 rounded-full bg-emerald-400" title="Connected"></span>
       </button>
     </div>
@@ -199,12 +200,12 @@
           <i data-lucide="panel-left" class="w-5 h-5"></i>
         </button>
 
-        <!-- Clean ChatGPT-style Model Dropdown -->
+        <!-- Model Dropdown -->
         <div class="relative flex items-center">
-          <select id="model-select" onchange="onModelChange()" class="appearance-none bg-transparent hover:bg-gptComposer text-gray-100 text-sm sm:text-[15px] font-semibold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none cursor-pointer max-w-[210px] sm:max-w-[300px] truncate transition">
+          <select id="model-select" onchange="onModelChange()" class="appearance-none bg-transparent hover:bg-gptComposer text-gray-100 text-sm sm:text-[15px] font-semibold rounded-xl pl-3 pr-7 py-1.5 focus:outline-none cursor-pointer max-w-[215px] sm:max-w-[310px] truncate transition">
             <option value="nvidia/nemotron-3-ultra-550b-a55b:free" class="bg-gptComposer text-white">Asta Pro · Nemotron 3 Ultra</option>
             <option value="openrouter/auto" class="bg-gptComposer text-white">Asta Auto (:free)</option>
-            <option value="google/gemini-2.0-flash-exp:free" class="bg-gptComposer text-white">Gemini 2.0 Flash</option>
+            <option value="google/gemini-2.0-flash-exp:free" class="bg-gptComposer text-white">Gemini 2.0 Flash (Vision)</option>
             <option value="deepseek/deepseek-r1:free" class="bg-gptComposer text-white">DeepSeek R1 Reasoning</option>
             <option value="meta-llama/llama-3.3-70b-instruct:free" class="bg-gptComposer text-white">Llama 3.3 70B</option>
             <option value="qwen/qwen-2.5-coder-32b-instruct:free" class="bg-gptComposer text-white">Qwen 2.5 Coder 32B</option>
@@ -215,18 +216,19 @@
       </div>
 
       <div class="flex items-center gap-1.5">
-        <!-- Native PWA Install Pill -->
+        <!-- Native PWA Install Button -->
         <button id="install-app-btn" onclick="triggerInstallApp()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-black hover:bg-gray-200 text-xs font-medium transition cursor-pointer">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span>Install</span>
         </button>
 
-        <!-- Canvas Drawer Button -->
-        <button onclick="toggleCanvas()" id="canvas-toggle-btn" class="p-2 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Toggle Canvas">
-          <i data-lucide="panel-right" class="w-4 h-4"></i>
+        <!-- Python & HTML Canvas Toggle -->
+        <button onclick="toggleCanvas()" id="canvas-toggle-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Open Canvas / Python Runner">
+          <i data-lucide="terminal-square" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Canvas</span>
         </button>
 
-        <!-- Subtle Status / Key Button -->
+        <!-- Proxy Status -->
         <button onclick="openModal('settings-modal')" id="provider-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="API Configuration">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           <span class="hidden sm:inline">Proxy</span>
@@ -238,8 +240,13 @@
     <div class="flex-1 flex overflow-hidden">
 
       <!-- Chat Column -->
-      <div class="flex-1 flex flex-col min-w-0">
-        <div id="messages-container" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-6"></div>
+      <div class="flex-1 flex flex-col min-w-0 relative">
+        <div id="messages-container" onscroll="handleChatScroll()" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-6"></div>
+
+        <!-- Floating Jump-to-Latest Button (Appears when user scrolls up) -->
+        <button id="scroll-bottom-btn" onclick="scrollToBottom(true)" class="hidden absolute bottom-32 left-1/2 -translate-x-1/2 z-10 w-8 h-8 rounded-full bg-gptComposer border border-white/15 text-gray-200 hover:text-white hover:bg-gptHover shadow-lg flex items-center justify-center transition cursor-pointer" title="Scroll to bottom">
+          <i data-lucide="arrow-down" class="w-4 h-4"></i>
+        </button>
 
         <!-- Floating Pill Composer -->
         <div class="px-3 sm:px-6 pt-2 pb-[calc(0.85rem+env(safe-area-inset-bottom))] shrink-0">
@@ -252,41 +259,52 @@
               <textarea
                 id="prompt-input"
                 rows="1"
-                placeholder="Ask anything"
+                placeholder="Ask anything, paste a URL, or upload CSV/images..."
                 onkeydown="handleInputKeydown(event)"
                 oninput="autoResizeTextarea(this)"
                 class="w-full bg-transparent text-[15px] text-gray-100 placeholder-gptMuted px-1.5 py-1 resize-none focus:outline-none max-h-48 leading-relaxed"
               ></textarea>
 
               <!-- Composer Action Bar -->
-              <div class="flex items-center justify-between pt-1.5">
-                <div class="flex items-center gap-1">
-                  <!-- Attach -->
-                  <input type="file" id="file-input" class="hidden" multiple accept="image/*,.txt,.md,.json,.js,.py,.html,.css,.csv" onchange="handleFileSelect(event)" />
-                  <button onclick="document.getElementById('file-input').click()" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Attach files">
+              <div class="flex items-center justify-between pt-1.5 gap-1">
+                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                  <!-- Attach Images / CSV / Excel / Code -->
+                  <input type="file" id="file-input" class="hidden" multiple accept="image/*,.csv,.xlsx,.xls,.txt,.md,.json,.js,.py,.html,.css" onchange="handleFileSelect(event)" />
+                  <button onclick="document.getElementById('file-input').click()" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition shrink-0 cursor-pointer" title="Upload images, CSV, Excel, or code">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                   </button>
 
-                  <!-- Search Pill -->
-                  <button id="toggle-search" onclick="toggleFeature('search')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition cursor-pointer" title="Search the web">
+                  <!-- Live Web & URL Search -->
+                  <button id="toggle-search" onclick="toggleFeature('search')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Search web & browse links">
                     <i data-lucide="globe" class="w-3.5 h-3.5"></i>
                     <span>Search</span>
                   </button>
 
-                  <!-- Reason Pill -->
-                  <button id="toggle-think" onclick="toggleFeature('think')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition cursor-pointer" title="Deep reasoning">
+                  <!-- Deep Reason -->
+                  <button id="toggle-think" onclick="toggleFeature('think')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Deep first-principles reasoning">
                     <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
                     <span>Reason</span>
                   </button>
+
+                  <!-- Create Image -->
+                  <button id="toggle-image" onclick="toggleFeature('image')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:bg-white/10 border border-white/10 transition shrink-0 cursor-pointer" title="Generate AI image">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Create image</span>
+                  </button>
                 </div>
 
-                <div class="flex items-center gap-1.5">
-                  <!-- Voice Dictation -->
-                  <button id="mic-btn" onclick="toggleVoiceInput()" class="relative w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Dictate">
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <!-- Dictate -->
+                  <button id="mic-btn" onclick="toggleVoiceDictation()" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Voice dictation">
                     <i data-lucide="mic" class="w-4 h-4"></i>
                   </button>
 
-                  <!-- High-Contrast White Send Button -->
+                  <!-- Hands-Free Advanced Voice Mode -->
+                  <button onclick="openLiveVoiceMode()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer" title="Live Voice Chat Mode">
+                    <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+                  </button>
+
+                  <!-- Send / Stop -->
                   <button id="send-btn" onclick="handleSendOrStop()" class="w-8 h-8 rounded-full bg-white text-black hover:bg-gray-200 flex items-center justify-center transition cursor-pointer" title="Send message">
                     <i id="send-icon" data-lucide="arrow-up" class="w-4 h-4 stroke-[2.5]"></i>
                   </button>
@@ -295,35 +313,87 @@
             </div>
 
             <p class="text-center text-[11px] text-gptMuted mt-2">
-              Asta Pro can make mistakes. Verify important info.
+              Asta Pro • Scroll up anytime during streaming to read from the top
             </p>
           </div>
         </div>
       </div>
 
-      <!-- Clean Side Canvas Drawer -->
+      <!-- Canvas & Python Output Drawer -->
       <aside id="canvas-panel" class="hidden w-full md:w-[48%] lg:w-[46%] border-l border-white/10 bg-gptSidebar flex-col z-20 fixed md:static inset-0">
         <div class="h-12 px-4 border-b border-white/10 flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <i data-lucide="file-code-2" class="w-4 h-4 text-gray-300"></i>
-            <span class="text-xs font-medium text-gray-200">Canvas</span>
+            <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+            <span id="canvas-title" class="text-xs font-medium text-gray-200">Canvas & Python Sandbox</span>
           </div>
           <div class="flex items-center gap-1">
-            <button onclick="switchCanvasTab('preview')" id="tab-preview" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white/15 text-white">Preview</button>
+            <button onclick="switchCanvasTab('preview')" id="tab-preview" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white/15 text-white">Output</button>
             <button onclick="switchCanvasTab('code')" id="tab-code" class="px-2.5 py-1 rounded-md text-xs font-medium text-gptMuted hover:text-white">Code</button>
-            <button onclick="copyCanvasCode()" class="p-1.5 rounded-md text-gptMuted hover:text-white hover:bg-white/10" title="Copy code">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <button onclick="downloadCanvasFile()" class="p-1.5 rounded-md text-gptMuted hover:text-white hover:bg-white/10" title="Download file">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
             </button>
             <button onclick="toggleCanvas(false)" class="p-1.5 rounded-md text-gptMuted hover:text-white hover:bg-white/10" title="Close">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
-        <div class="flex-1 relative bg-white overflow-hidden">
-          <iframe id="canvas-iframe" sandbox="allow-scripts allow-modals" class="w-full h-full border-none"></iframe>
+        <div class="flex-1 relative overflow-hidden bg-[#121212]">
+          <iframe id="canvas-iframe" sandbox="allow-scripts allow-modals" class="w-full h-full border-none bg-white"></iframe>
+          <div id="python-output-view" class="hidden w-full h-full p-4 overflow-y-auto space-y-4 font-mono text-xs text-gray-200"></div>
           <pre id="canvas-code-view" class="hidden w-full h-full bg-[#0D0D0D] text-gray-200 p-4 text-xs font-mono overflow-auto m-0"></pre>
         </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- Live Hands-Free Voice Mode Overlay -->
+  <div id="voice-overlay" class="fixed inset-0 z-50 bg-[#171717]/95 backdrop-blur-md hidden flex-col items-center justify-between p-8">
+    <div class="w-full max-w-md flex items-center justify-between text-xs text-gptMuted">
+      <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Asta Live Voice</span>
+      <button onclick="closeLiveVoiceMode()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <div class="flex flex-col items-center text-center space-y-6 my-auto">
+      <div id="voice-orb" class="w-36 h-36 rounded-full bg-gradient-to-tr from-sky-500 via-indigo-400 to-white voice-orb flex items-center justify-center">
+        <img src="icon-192.png" alt="Asta" class="w-28 h-28 rounded-full object-cover opacity-90" onerror="this.style.display='none'" />
+      </div>
+      <div class="space-y-2 max-w-sm">
+        <p id="voice-status" class="text-base font-medium text-white">Listening...</p>
+        <p id="voice-transcript" class="text-xs text-gptMuted min-h-[36px]">Speak naturally—Asta will reply out loud automatically.</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button onclick="interruptVoiceSpeech()" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium text-white cursor-pointer">
+        Interrupt / Listen
+      </button>
+      <button onclick="closeLiveVoiceMode()" class="px-5 py-2.5 rounded-full bg-red-500 hover:bg-red-600 text-xs font-semibold text-white cursor-pointer">
+        End Voice Chat
+      </button>
+    </div>
+  </div>
+
+  <!-- Explore GPTs Modal -->
+  <div id="gpts-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <h3 class="text-sm font-semibold text-white">Explore Custom GPTs</h3>
+        <button onclick="closeModal('gpts-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div id="gpts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1 text-xs"></div>
+
+      <div class="pt-3 border-t border-white/10 space-y-2.5 text-xs">
+        <p class="font-medium text-gray-200">+ Create Your Own Custom GPT</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="new-gpt-name" type="text" placeholder="GPT Name (e.g., JEE Physics Tutor)" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
+          <input id="new-gpt-desc" type="text" placeholder="Short description" class="bg-gptMain border border-white/15 rounded-xl px-3 py-2 text-gray-100 focus:outline-none" />
+        </div>
+        <textarea id="new-gpt-prompt" rows="2" placeholder="System instructions & knowledge base for this GPT..." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-100 focus:outline-none"></textarea>
+        <div class="flex justify-end">
+          <button onclick="createCustomGPT()" class="px-4 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-gray-200 cursor-pointer">Save & Activate GPT</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -372,22 +442,22 @@
     </div>
   </div>
 
-  <!-- Custom Instructions & Memory Modal -->
+  <!-- Memory & Custom Instructions Modal -->
   <div id="memory-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
-        <h3 class="text-sm font-semibold text-white">Custom Instructions & Memory</h3>
+        <h3 class="text-sm font-semibold text-white">Persistent Memory & Instructions</h3>
         <button onclick="closeModal('memory-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block text-gray-300 mb-1">How would you like Asta Pro to respond?</label>
+          <label class="block text-gray-300 mb-1">Global Response Style & Logic Rules</label>
           <textarea id="system-prompt-input" rows="3" class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-200 focus:outline-none"></textarea>
         </div>
         <div>
-          <label class="block text-gray-300 mb-1">Saved Memory Notes</label>
-          <textarea id="memory-notes-input" rows="4" placeholder="Add facts to remember across chats..." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-200 focus:outline-none"></textarea>
+          <label class="block text-gray-300 mb-1">Saved Memory Facts (Persists across all chats)</label>
+          <textarea id="memory-notes-input" rows="4" placeholder="e.g., I prefer Python for data analysis. Keep answers direct." class="w-full bg-gptMain border border-white/15 rounded-xl p-2.5 text-gray-200 focus:outline-none"></textarea>
         </div>
       </div>
 
@@ -398,9 +468,37 @@
     </div>
   </div>
 
+  <!-- Workspace Backup & Share Modal -->
+  <div id="workspace-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl text-xs">
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <h3 class="text-sm font-semibold text-white">Workspace Backup & Sharing</h3>
+        <button onclick="closeModal('workspace-modal')" class="text-gptMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-gray-300 leading-relaxed">
+        Export your chats, custom GPTs, and memory into a portable JSON file to transfer across devices or share with teammates, or export the current chat as Markdown.
+      </p>
+      <div class="flex flex-col gap-2 pt-1">
+        <button onclick="exportCurrentChat()" class="w-full py-2.5 px-4 rounded-xl bg-gptMain hover:bg-white/10 border border-white/15 text-left flex items-center justify-between cursor-pointer">
+          <span>Export Current Chat (.md)</span>
+          <i data-lucide="file-text" class="w-4 h-4 text-gptMuted"></i>
+        </button>
+        <button onclick="exportFullWorkspace()" class="w-full py-2.5 px-4 rounded-xl bg-gptMain hover:bg-white/10 border border-white/15 text-left flex items-center justify-between cursor-pointer">
+          <span>Export Full Workspace (.json)</span>
+          <i data-lucide="download" class="w-4 h-4 text-gptMuted"></i>
+        </button>
+        <label class="w-full py-2.5 px-4 rounded-xl bg-gptMain hover:bg-white/10 border border-white/15 flex items-center justify-between cursor-pointer">
+          <span>Import Workspace (.json)</span>
+          <i data-lucide="upload" class="w-4 h-4 text-gptMuted"></i>
+          <input type="file" accept=".json" class="hidden" onchange="importFullWorkspace(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==========================================
-    // 1. CONFIGURATION & STATE
+    // 1. CONFIGURATION, CRISP PERSONA & GPTS
     // ==========================================
     const DEFAULT_PROXY_URL = 'https://astra-proxy.sampritghosh8b.workers.dev';
     const DEFAULT_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b:free';
@@ -411,9 +509,23 @@
       'meta-llama/llama-3.3-70b-instruct:free'
     ];
 
+    const CORE_LOGIC_DIRECTIVE = `Core Behavior:
+- Be crisp, direct, and to the point. Start immediately with the answer in sentence 1—never use robotic openers ("Sure!", "Here is...", "Certainly") or padded summary closings.
+- Use independent first-principles logic: verify math, code, and user assumptions step-by-step before concluding, catch edge cases or flawed premises candidly, and reason through ambiguous problems systematically.
+- Keep explanations tight and high-signal using clean bullets, tables, or runnable code blocks; never sacrifice technical accuracy or completeness.`;
+
+    const BUILTIN_GPTS = [
+      { id: 'default', name: 'Asta Pro', desc: 'Crisp, logical assistant with search, vision & code tools.', prompt: `You are Asta Pro, a sharp, autonomous reasoning assistant.\n${CORE_LOGIC_DIRECTIVE}` },
+      { id: 'data-analyst', name: 'Data Analyst (Python)', desc: 'Analyzes CSV/Excel datasets and writes runnable matplotlib charts.', prompt: `You are an expert Python Data Analyst. Write self-contained Python code using pandas/matplotlib/numpy (rendering plots via plt.show()) so it runs directly in the browser sandbox.\n${CORE_LOGIC_DIRECTIVE}` },
+      { id: 'code-architect', name: 'Software Architect', desc: 'Full-stack engineering, debugging, and live HTML/JS apps.', prompt: `You are a principal software architect. Deliver complete, bug-free, production-grade code without placeholders.\n${CORE_LOGIC_DIRECTIVE}` },
+      { id: 'academic-tutor', name: 'STEM & Logic Solver', desc: 'First-principles math, physics, and engineering problem solver.', prompt: `You are a rigorous STEM and logic problem solver. Derive solutions step-by-step using first principles before stating the final result.\n${CORE_LOGIC_DIRECTIVE}` }
+    ];
+
     let state = {
       chats: JSON.parse(localStorage.getItem('asta_chats') || '[]'),
       currentChatId: localStorage.getItem('asta_current_chat') || null,
+      customGPTs: JSON.parse(localStorage.getItem('asta_custom_gpts') || '[]'),
+      activeGptId: localStorage.getItem('asta_active_gpt') || 'default',
       settings: JSON.parse(localStorage.getItem('asta_settings') || 'null') || {
         provider: 'proxy',
         endpoint: DEFAULT_PROXY_URL,
@@ -422,14 +534,17 @@
         customModel: ''
       },
       memory: JSON.parse(localStorage.getItem('asta_memory') || 'null') || {
-        systemPrompt: 'You are Asta Pro, a helpful, concise, and intelligent AI assistant. Use clean Markdown formatting.',
+        systemPrompt: BUILTIN_GPTS[0].prompt,
         notes: ''
       },
-      features: { search: false, think: false },
+      features: { search: false, think: false, image: false },
       attachments: [],
+      uploadedDatasets: {},
       isGenerating: false,
+      isUserScrolledUp: false,
       abortController: null,
-      latestCanvasCode: ''
+      latestCanvasCode: '',
+      latestCanvasExt: 'html'
     };
 
     marked.setOptions({
@@ -444,12 +559,13 @@
     });
 
     // ==========================================
-    // 2. INITIALIZATION & PWA SETUP
+    // 2. INITIALIZATION & SMART AUTO-SCROLL LOCK
     // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       syncSettingsUI();
       renderChatList();
+      renderGPTsModal();
       updateMemoryBadge();
 
       if (state.currentChatId && state.chats.some(c => c.id === state.currentChatId)) {
@@ -458,6 +574,32 @@
         renderMessages();
       }
     });
+
+    function handleChatScroll() {
+      const container = document.getElementById('messages-container');
+      const jumpBtn = document.getElementById('scroll-bottom-btn');
+      if (!container) return;
+
+      const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+      // If user scrolls more than 80px above bottom, unlock auto-scroll so they can read freely
+      state.isUserScrolledUp = distanceFromBottom > 80;
+
+      if (jumpBtn) {
+        jumpBtn.classList.toggle('hidden', !state.isUserScrolledUp);
+      }
+    }
+
+    function scrollToBottom(force = false) {
+      const container = document.getElementById('messages-container');
+      if (!container) return;
+      if (force) {
+        state.isUserScrolledUp = false;
+        document.getElementById('scroll-bottom-btn')?.classList.add('hidden');
+      }
+      if (force || !state.isUserScrolledUp) {
+        container.scrollTop = container.scrollHeight;
+      }
+    }
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
@@ -489,19 +631,18 @@
     }
 
     // ==========================================
-    // 3. CHAT HISTORY MANAGEMENT
+    // 3. CHAT & CUSTOM GPTS MANAGEMENT
     // ==========================================
     function persistChats() {
       localStorage.setItem('asta_chats', JSON.stringify(state.chats));
-      if (state.currentChatId) {
-        localStorage.setItem('asta_current_chat', state.currentChatId);
-      }
+      if (state.currentChatId) localStorage.setItem('asta_current_chat', state.currentChatId);
     }
 
     function createNewChat() {
       state.currentChatId = null;
       localStorage.removeItem('asta_current_chat');
       state.attachments = [];
+      state.isUserScrolledUp = false;
       renderAttachmentPreview();
       renderChatList();
       renderMessages();
@@ -514,18 +655,18 @@
 
     function loadChat(id) {
       state.currentChatId = id;
+      state.isUserScrolledUp = false;
       localStorage.setItem('asta_current_chat', id);
       renderChatList();
       renderMessages();
+      scrollToBottom(true);
       if (window.innerWidth < 1024) toggleSidebar(false);
     }
 
     function deleteChat(id, e) {
       e.stopPropagation();
       state.chats = state.chats.filter(c => c.id !== id);
-      if (state.currentChatId === id) {
-        state.currentChatId = state.chats[0]?.id || null;
-      }
+      if (state.currentChatId === id) state.currentChatId = state.chats[0]?.id || null;
       persistChats();
       renderChatList();
       renderMessages();
@@ -555,34 +696,88 @@
       lucide.createIcons();
     }
 
+    function getAllGPTs() {
+      return [...BUILTIN_GPTS, ...state.customGPTs];
+    }
+
+    function getActiveGPT() {
+      return getAllGPTs().find(g => g.id === state.activeGptId) || BUILTIN_GPTS[0];
+    }
+
+    function renderGPTsModal() {
+      const grid = document.getElementById('gpts-grid');
+      const active = getActiveGPT();
+      document.getElementById('active-gpt-pill').textContent = active.name;
+
+      grid.innerHTML = getAllGPTs().map(gpt => {
+        const isSelected = gpt.id === active.id;
+        return `
+          <div onclick="selectGPT('${gpt.id}')" class="p-3 rounded-xl border cursor-pointer transition ${isSelected ? 'bg-white/10 border-white/40' : 'bg-gptMain border-white/10 hover:border-white/25'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold text-white">${escapeHtml(gpt.name)}</span>
+              ${isSelected ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Active</span>' : ''}
+            </div>
+            <p class="text-gptMuted text-[11px] line-clamp-2">${escapeHtml(gpt.desc)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectGPT(id) {
+      state.activeGptId = id;
+      localStorage.setItem('asta_active_gpt', id);
+      const gpt = getActiveGPT();
+      state.memory.systemPrompt = gpt.prompt;
+      renderGPTsModal();
+      closeModal('gpts-modal');
+    }
+
+    function createCustomGPT() {
+      const name = document.getElementById('new-gpt-name').value.trim();
+      const desc = document.getElementById('new-gpt-desc').value.trim() || 'Custom specialist agent';
+      const prompt = document.getElementById('new-gpt-prompt').value.trim();
+      if (!name || !prompt) return alert('Enter a GPT name and system instructions.');
+
+      const newGpt = { id: 'gpt_' + Date.now(), name, desc, prompt: `${prompt}\n${CORE_LOGIC_DIRECTIVE}` };
+      state.customGPTs.push(newGpt);
+      localStorage.setItem('asta_custom_gpts', JSON.stringify(state.customGPTs));
+      document.getElementById('new-gpt-name').value = '';
+      document.getElementById('new-gpt-desc').value = '';
+      document.getElementById('new-gpt-prompt').value = '';
+      selectGPT(newGpt.id);
+    }
+
     // ==========================================
-    // 4. MESSAGE RENDERING (CLEAN GPT STYLE)
+    // 4. MESSAGE RENDERING & CODE BLOCK TOOLS
     // ==========================================
-    function renderMessages() {
+    function renderMessages(preserveScroll = false) {
       const container = document.getElementById('messages-container');
+      const prevScrollTop = container.scrollTop;
       const chat = getCurrentChat();
 
       if (!chat || chat.messages.length === 0) {
+        const gpt = getActiveGPT();
         container.innerHTML = `
           <div class="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center px-2 pb-10">
             <div class="w-12 h-12 rounded-full overflow-hidden mb-4 border border-white/15 bg-black flex items-center justify-center">
               <img src="icon-192.png" alt="Asta Pro" class="w-full h-full object-cover" onerror="this.style.display='none'" />
             </div>
-            <h1 class="text-2xl sm:text-[28px] font-semibold text-white tracking-tight mb-6">
+            <h1 class="text-2xl sm:text-[28px] font-semibold text-white tracking-tight mb-2">
               What can I help with?
             </h1>
+            <p class="text-xs text-gptMuted mb-6">Active Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span></p>
             <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
-              <button onclick="useStarterPrompt('Build a clean interactive Pomodoro timer in a single HTML file.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="code" class="w-3.5 h-3.5 text-emerald-400"></i> Code an app
+              <button onclick="useStarterPrompt('Create an image of a futuristic cyberpunk library with glowing holographic books', 'image')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="image" class="w-3.5 h-3.5 text-purple-400"></i> Create image
               </button>
-              <button onclick="useStarterPrompt('Summarize the latest open-source AI model releases.', true)" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i> Search the web
+              <button onclick="useStarterPrompt('Write a Python script using matplotlib to plot a sine and cosine wave with grid and legend.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-emerald-400"></i> Run Python chart
               </button>
-              <button onclick="useStarterPrompt('Explain how transformers and attention mechanisms work simply.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-400"></i> Explain a concept
+              <button onclick="useStarterPrompt('Search the web for the latest breakthroughs in open-source AI models.', 'search')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i> Browse web
               </button>
-              <button onclick="useStarterPrompt('Help me write a concise, professional project proposal.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
-                <i data-lucide="pen-line" class="w-3.5 h-3.5 text-purple-400"></i> Draft text
+              <button onclick="useStarterPrompt('Build a sleek interactive calculator in a single HTML file.')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
+                <i data-lucide="code" class="w-3.5 h-3.5 text-amber-400"></i> Build web app
               </button>
             </div>
           </div>
@@ -594,7 +789,12 @@
       container.innerHTML = chat.messages.map((msg, idx) => buildMessageHTML(msg, idx)).join('');
       enhanceCodeBlocks(container);
       lucide.createIcons();
-      container.scrollTop = container.scrollHeight;
+
+      if (preserveScroll || state.isUserScrolledUp) {
+        container.scrollTop = prevScrollTop;
+      } else {
+        scrollToBottom(false);
+      }
     }
 
     function buildMessageHTML(msg, idx) {
@@ -604,7 +804,27 @@
           <div class="max-w-3xl mx-auto flex justify-end">
             <div class="max-w-[82%] sm:max-w-[72%] bg-gptComposer text-gray-100 rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed">
               ${imgs}
-              <div class="whitespace-pre-wrap">${escapeHtml(msg.content)}</div>
+              <div class="whitespace-pre-wrap">${escapeHtml(msg.displayContent || msg.content)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (msg.generatedImage) {
+        return `
+          <div class="max-w-3xl mx-auto flex items-start gap-3.5 group">
+            <div class="w-7 h-7 rounded-full overflow-hidden border border-white/15 bg-black shrink-0 mt-1">
+              <img src="icon-192.png" alt="Asta" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+            </div>
+            <div class="space-y-2 max-w-md">
+              <div class="rounded-2xl overflow-hidden border border-white/15 bg-black">
+                <img src="${msg.generatedImage}" alt="Generated Image" class="w-full h-auto block" />
+              </div>
+              <div class="flex items-center gap-2">
+                <a href="${msg.generatedImage}" download="asta-image-${Date.now()}.png" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gptComposer hover:bg-white/15 text-xs text-gray-200 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PNG
+                </a>
+              </div>
             </div>
           </div>
         `;
@@ -618,7 +838,7 @@
           </div>
           <div class="flex-1 min-w-0">
             <div class="prose max-w-none">${rendered}</div>
-            <div class="flex items-center gap-1 mt-2 opacity-80 sm:opacity-0 group-hover:opacity-100 transition">
+            <div class="flex flex-wrap items-center gap-1 mt-2 opacity-85 sm:opacity-0 group-hover:opacity-100 transition">
               <button onclick="copyMessageText(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Copy">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               </button>
@@ -628,6 +848,9 @@
               <button onclick="regenerateLast(${idx})" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Regenerate">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               </button>
+              <button onclick="continueGeneration(${idx})" class="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] text-gptMuted hover:text-white hover:bg-gptHover transition cursor-pointer" title="Continue cut-off output">
+                <i data-lucide="fast-forward" class="w-3 h-3"></i> Continue
+              </button>
             </div>
           </div>
         </div>
@@ -635,21 +858,26 @@
     }
 
     function enhanceCodeBlocks(root) {
+      const extMap = { python: 'py', py: 'py', javascript: 'js', js: 'js', html: 'html', css: 'css', json: 'json', csv: 'csv', sql: 'sql', bash: 'sh' };
+
       root.querySelectorAll('pre').forEach(pre => {
         if (pre.dataset.enhanced) return;
         pre.dataset.enhanced = 'true';
         const codeEl = pre.querySelector('code');
         const rawCode = codeEl ? codeEl.innerText : pre.innerText;
         const langMatch = (codeEl?.className || '').match(/language-(\w+)/);
-        const lang = langMatch ? langMatch[1] : 'text';
+        const lang = (langMatch ? langMatch[1] : 'txt').toLowerCase();
+        const ext = extMap[lang] || 'txt';
 
         const header = document.createElement('div');
         header.className = 'flex items-center justify-between px-4 py-2 bg-[#1A1A1A] text-xs text-gptMuted';
         header.innerHTML = `
           <span class="font-mono lowercase">${escapeHtml(lang)}</span>
           <div class="flex items-center gap-3">
-            ${['html', 'htm', 'svg'].includes(lang.toLowerCase()) ? `<button class="open-canvas-btn text-gray-200 hover:text-white flex items-center gap-1 cursor-pointer">Open in Canvas</button>` : ''}
-            <button class="copy-code-btn hover:text-white flex items-center gap-1 cursor-pointer">Copy code</button>
+            ${['python', 'py'].includes(lang) ? `<button class="run-py-btn text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 cursor-pointer">&#9654; Run Python</button>` : ''}
+            ${['html', 'htm', 'svg'].includes(lang) ? `<button class="open-canvas-btn text-sky-400 hover:text-sky-300 font-medium cursor-pointer">Preview</button>` : ''}
+            <button class="dl-code-btn hover:text-white cursor-pointer">Download .${ext}</button>
+            <button class="copy-code-btn hover:text-white cursor-pointer">Copy</button>
           </div>
         `;
 
@@ -659,20 +887,124 @@
         header.querySelector('.copy-code-btn').onclick = (e) => {
           navigator.clipboard.writeText(rawCode);
           e.target.textContent = 'Copied!';
-          setTimeout(() => (e.target.textContent = 'Copy code'), 1500);
+          setTimeout(() => (e.target.textContent = 'Copy'), 1500);
+        };
+
+        header.querySelector('.dl-code-btn').onclick = () => {
+          triggerFileDownload(rawCode, `asta-output-${Date.now()}.${ext}`, 'text/plain');
         };
 
         const canvasBtn = header.querySelector('.open-canvas-btn');
-        if (canvasBtn) {
-          canvasBtn.onclick = () => openCodeInCanvas(rawCode);
-        }
+        if (canvasBtn) canvasBtn.onclick = () => openCodeInCanvas(rawCode, 'html');
+
+        const pyBtn = header.querySelector('.run-py-btn');
+        if (pyBtn) pyBtn.onclick = () => runPythonInBrowser(rawCode);
       });
     }
 
+    function triggerFileDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
     // ==========================================
-    // 5. STREAMING ENGINE (CLOUDFLARE PROXY + BYOK)
+    // 5. IN-BROWSER PYTHON CODE INTERPRETER
     // ==========================================
-    async function handleSendOrStop() {
+    let pyodideInstance = null;
+    async function runPythonInBrowser(code) {
+      state.latestCanvasCode = code;
+      state.latestCanvasExt = 'py';
+      document.getElementById('canvas-code-view').textContent = code;
+      document.getElementById('canvas-title').textContent = 'Python Code Interpreter';
+
+      const iframe = document.getElementById('canvas-iframe');
+      const pyOut = document.getElementById('python-output-view');
+      const codeView = document.getElementById('canvas-code-view');
+      iframe.classList.add('hidden');
+      codeView.classList.add('hidden');
+      pyOut.classList.remove('hidden');
+      toggleCanvas(true);
+
+      pyOut.innerHTML = `<div class="text-amber-300 animate-pulse">Initializing Python runtime...</div>`;
+
+      try {
+        if (!pyodideInstance) {
+          if (!window.loadPyodide) {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+              s.onload = resolve;
+              s.onerror = reject;
+              document.head.appendChild(s);
+            });
+          }
+          pyodideInstance = await loadPyodide();
+          await pyodideInstance.loadPackage(['micropip', 'numpy', 'pandas', 'matplotlib']);
+        }
+
+        for (const [fname, content] of Object.entries(state.uploadedDatasets)) {
+          pyodideInstance.FS.writeFile(fname, content);
+        }
+
+        const wrapper = `
+import sys, io, base64
+_stdout_buf = io.StringIO()
+sys.stdout = _stdout_buf
+sys.stderr = _stdout_buf
+_plots = []
+try:
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    def _custom_show(*args, **kwargs):
+        buf = io.BytesIO()
+        plt.savefig(buf, format='png', bbox_inches='tight', dpi=140)
+        buf.seek(0)
+        _plots.append(base64.b64encode(buf.read()).decode('utf-8'))
+        plt.close('all')
+    plt.show = _custom_show
+except Exception:
+    pass
+
+${code}
+
+(_stdout_buf.getvalue(), _plots)
+        `;
+
+        const result = await pyodideInstance.runPythonAsync(wrapper);
+        const [stdoutText, plots] = result.toJs();
+
+        let html = `<div class="text-[11px] text-emerald-400 pb-2 border-b border-white/10">Execution completed</div>`;
+        if (stdoutText && stdoutText.trim()) {
+          html += `<pre class="bg-black/60 p-3 rounded-xl border border-white/10 whitespace-pre-wrap text-gray-100">${escapeHtml(stdoutText)}</pre>`;
+        }
+        if (plots && plots.length > 0) {
+          plots.forEach((b64, idx) => {
+            const src = `data:image/png;base64,${b64}`;
+            html += `
+              <div class="space-y-1.5">
+                <img src="${src}" class="rounded-xl border border-white/15 max-w-full bg-white" />
+                <a href="${src}" download="chart-${idx + 1}.png" class="inline-block text-[11px] text-sky-400 hover:underline">Download chart-${idx + 1}.png</a>
+              </div>
+            `;
+          });
+        }
+        if ((!stdoutText || !stdoutText.trim()) && (!plots || plots.length === 0)) {
+          html += `<div class="text-gptMuted">Script finished with no console output.</div>`;
+        }
+        pyOut.innerHTML = html;
+      } catch (err) {
+        pyOut.innerHTML = `<div class="text-red-400 font-semibold">Python Error:</div><pre class="bg-red-950/30 border border-red-500/30 p-3 rounded-xl text-red-200 whitespace-pre-wrap">${escapeHtml(err.message)}</pre>`;
+      }
+    }
+
+    // ==========================================
+    // 6. STREAMING ENGINE (RESPECTS SCROLL LOCK)
+    // ==========================================
+    async function handleSendOrStop(voicePromptOverride = null) {
       if (state.isGenerating) {
         state.abortController?.abort();
         setGenerating(false);
@@ -680,7 +1012,7 @@
       }
 
       const input = document.getElementById('prompt-input');
-      const text = input.value.trim();
+      const text = voicePromptOverride !== null ? voicePromptOverride.trim() : input.value.trim();
       if (!text && state.attachments.length === 0) return;
 
       if (!state.currentChatId) {
@@ -695,23 +1027,41 @@
 
       const chat = getCurrentChat();
       const images = state.attachments.filter(a => a.type === 'image').map(a => a.dataUrl);
-      const textFiles = state.attachments.filter(a => a.type === 'text').map(a => `\n\n--- ${a.name} ---\n${a.content}`).join('');
+      const textFiles = state.attachments.filter(a => a.type === 'text').map(a => `\n\n--- Attached File: ${a.name} ---\n${a.content.slice(0, 12000)}`).join('');
 
       chat.messages.push({
         role: 'user',
+        displayContent: text + (state.attachments.length ? `\n[Attached: ${state.attachments.map(a => a.name).join(', ')}]` : ''),
         content: text + textFiles,
         images
       });
 
-      input.value = '';
-      autoResizeTextarea(input);
+      if (voicePromptOverride === null) {
+        input.value = '';
+        autoResizeTextarea(input);
+      }
       state.attachments = [];
+      // Snap to bottom when user sends a fresh message, then unlock as soon as user scrolls up
+      state.isUserScrolledUp = false;
       renderAttachmentPreview();
       persistChats();
       renderChatList();
       renderMessages();
+      scrollToBottom(true);
 
-      await generateAssistantReply(chat);
+      if (state.features.image || text.toLowerCase().startsWith('/imagine ')) {
+        const cleanPrompt = text.replace(/^\/imagine\s+/i, '');
+        const seed = Math.floor(Math.random() * 999999);
+        const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
+        chat.messages.push({ role: 'assistant', generatedImage: imageUrl, content: `Generated image for: ${cleanPrompt}` });
+        if (state.features.image) toggleFeature('image');
+        persistChats();
+        renderMessages();
+        scrollToBottom(true);
+        return;
+      }
+
+      return await generateAssistantReply(chat);
     }
 
     async function generateAssistantReply(chat) {
@@ -720,25 +1070,40 @@
 
       let webContext = '';
       const lastUserMsg = chat.messages[chat.messages.length - 1];
+
+      const urlMatch = (lastUserMsg?.content || '').match(/https?:\/\/[^\s)]+/i);
+      if (urlMatch) {
+        const pageText = await fetchReadableUrl(urlMatch[0]);
+        if (pageText) webContext += `Fetched URL (${urlMatch[0]}):\n${pageText}\n\n`;
+      }
+
       if (state.features.search && lastUserMsg?.content) {
-        webContext = await fetchLiveWebContext(lastUserMsg.content);
+        const searchResults = await fetchLiveWebContext(lastUserMsg.content);
+        if (searchResults) webContext += `Live Web Search Results:\n${searchResults}`;
       }
 
       let systemParts = [state.memory.systemPrompt];
+      if (!state.memory.systemPrompt.includes('Core Behavior:')) {
+        systemParts.push(CORE_LOGIC_DIRECTIVE);
+      }
       if (state.memory.notes.trim()) {
-        systemParts.push(`Saved User Context:\n${state.memory.notes.trim()}`);
+        systemParts.push(`Persistent User Memory:\n${state.memory.notes.trim()}`);
+      }
+      if (Object.keys(state.uploadedDatasets).length > 0) {
+        systemParts.push(`Available local files in Python sandbox: ${Object.keys(state.uploadedDatasets).join(', ')}`);
       }
       if (state.features.think) {
-        systemParts.push('Reasoning Mode: Think carefully step-by-step before giving a clear, structured final answer.');
+        systemParts.push('Deep Reason Mode: Break down your logical steps, verify edge cases, and present a crisp, authoritative final answer.');
       }
       if (webContext) {
-        systemParts.push(`Web Search Context (${new Date().toDateString()}):\n${webContext}`);
+        systemParts.push(`Real-Time Web & URL Context (${new Date().toDateString()}):\n${webContext}`);
       }
 
       chat.messages.push({ role: 'assistant', content: '' });
       const assistantIdx = chat.messages.length - 1;
-      renderMessages();
+      renderMessages(true);
 
+      let finalText = '';
       try {
         const selectedModel = state.settings.model === 'custom' && state.settings.customModel
           ? state.settings.customModel.trim()
@@ -750,20 +1115,29 @@
           await streamOpenAICompatible(chat, assistantIdx, systemParts.join('\n\n'), selectedModel);
         }
 
-        const finalReply = chat.messages[assistantIdx].content;
-        const htmlMatch = finalReply.match(/```html\n([\s\S]*?)```/i);
+        finalText = chat.messages[assistantIdx].content;
+        const htmlMatch = finalText.match(/```html\n([\s\S]*?)```/i);
         if (htmlMatch && htmlMatch[1]) {
-          openCodeInCanvas(htmlMatch[1]);
+          openCodeInCanvas(htmlMatch[1], 'html');
         }
       } catch (err) {
         if (err.name !== 'AbortError') {
-          chat.messages[assistantIdx].content = `Something went wrong (${err.message}). Try clicking **Regenerate** or switching models in the top-left menu.`;
-          renderMessages();
+          chat.messages[assistantIdx].content = `Request failed (${err.message}). Click **Regenerate** or switch models in the top-left menu.`;
+          renderMessages(true);
         }
       } finally {
         setGenerating(false);
         persistChats();
       }
+      return finalText;
+    }
+
+    async function continueGeneration(idx) {
+      const chat = getCurrentChat();
+      if (!chat || state.isGenerating) return;
+      chat.messages.push({ role: 'user', content: 'Continue directly from where you stopped without repeating anything.' });
+      renderMessages(true);
+      await generateAssistantReply(chat);
     }
 
     async function streamOpenAICompatible(chat, assistantIdx, systemText, primaryModel) {
@@ -843,7 +1217,7 @@
           } catch (_) {}
         }
       }
-      renderMessages();
+      renderMessages(true);
     }
 
     async function streamGoogleGemini(chat, assistantIdx, systemText, modelName) {
@@ -859,16 +1233,13 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: state.abortController.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
-          contents
-        })
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: systemText }] }, contents })
       });
 
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       chat.messages[assistantIdx].content = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response returned.';
-      renderMessages();
+      renderMessages(true);
     }
 
     function updateStreamingMessageDOM(content) {
@@ -876,64 +1247,156 @@
       const proseNodes = container.querySelectorAll('.prose');
       const target = proseNodes[proseNodes.length - 1];
       if (target) {
+        const prevTop = container.scrollTop;
         target.innerHTML = marked.parse(content);
-        container.scrollTop = container.scrollHeight;
+        // Only follow the bottom if the user has NOT scrolled upward
+        if (state.isUserScrolledUp) {
+          container.scrollTop = prevTop;
+          document.getElementById('scroll-bottom-btn')?.classList.remove('hidden');
+        } else {
+          container.scrollTop = container.scrollHeight;
+        }
+      }
+    }
+
+    async function fetchReadableUrl(targetUrl) {
+      try {
+        const res = await fetch(`https://r.jina.ai/${targetUrl}`);
+        if (!res.ok) return '';
+        const text = await res.text();
+        return text.slice(0, 8000);
+      } catch (_) {
+        return '';
       }
     }
 
     async function fetchLiveWebContext(query) {
       try {
-        const res = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=3`);
-        const data = await res.json();
-        const hits = data?.query?.search || [];
-        return hits.map(h => `- ${h.title}: ${h.snippet.replace(/<[^>]+>/g, '')}`).join('\n');
+        const [ddgRes, wikiRes] = await Promise.allSettled([
+          fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1`).then(r => r.json()),
+          fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=3`).then(r => r.json())
+        ]);
+        let out = [];
+        if (ddgRes.status === 'fulfilled' && ddgRes.value?.AbstractText) {
+          out.push(`- Instant Summary: ${ddgRes.value.AbstractText}`);
+        }
+        if (wikiRes.status === 'fulfilled') {
+          const hits = wikiRes.value?.query?.search || [];
+          hits.forEach(h => out.push(`- ${h.title}: ${h.snippet.replace(/<[^>]+>/g, '')}`));
+        }
+        return out.join('\n');
       } catch (_) {
         return '';
       }
     }
 
     // ==========================================
-    // 6. UI CONTROLS, CANVAS, VOICE & SETTINGS
+    // 7. HANDS-FREE LIVE VOICE MODE & DICTATION
     // ==========================================
-    function setGenerating(flag) {
-      state.isGenerating = flag;
-      const icon = document.getElementById('send-icon');
-      icon.setAttribute('data-lucide', flag ? 'square' : 'arrow-up');
-      lucide.createIcons();
+    let liveVoiceActive = false;
+    let liveRec = null;
+
+    function openLiveVoiceMode() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return alert('Live Voice requires Chrome, Edge, or Safari with microphone permissions.');
+      liveVoiceActive = true;
+      const overlay = document.getElementById('voice-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      startLiveVoiceTurn();
     }
 
-    function toggleFeature(feat) {
-      state.features[feat] = !state.features[feat];
-      const btn = document.getElementById(`toggle-${feat}`);
-      if (state.features[feat]) {
-        btn.classList.add('bg-sky-500/20', 'text-sky-300', 'border-sky-400/40');
-        btn.classList.remove('text-gray-300', 'border-white/10');
-      } else {
-        btn.classList.remove('bg-sky-500/20', 'text-sky-300', 'border-sky-400/40');
-        btn.classList.add('text-gray-300', 'border-white/10');
+    function closeLiveVoiceMode() {
+      liveVoiceActive = false;
+      window.speechSynthesis.cancel();
+      if (liveRec) {
+        try { liveRec.stop(); } catch (_) {}
+        liveRec = null;
       }
+      const overlay = document.getElementById('voice-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
     }
 
-    function useStarterPrompt(prompt, enableSearch = false) {
-      if (enableSearch && !state.features.search) toggleFeature('search');
-      const input = document.getElementById('prompt-input');
-      input.value = prompt;
-      autoResizeTextarea(input);
-      handleSendOrStop();
+    function interruptVoiceSpeech() {
+      window.speechSynthesis.cancel();
+      if (liveVoiceActive) startLiveVoiceTurn();
     }
 
-    function handleInputKeydown(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        handleSendOrStop();
+    function startLiveVoiceTurn() {
+      if (!liveVoiceActive) return;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById('voice-status');
+      const transEl = document.getElementById('voice-transcript');
+
+      statusEl.textContent = 'Listening...';
+      liveRec = new SpeechRec();
+      liveRec.lang = 'en-US';
+      liveRec.interimResults = true;
+
+      let finalSpoken = '';
+      liveRec.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) finalSpoken += e.results[i][0].transcript;
+          else interim += e.results[i][0].transcript;
+        }
+        transEl.textContent = finalSpoken || interim || 'Listening...';
+      };
+
+      liveRec.onend = async () => {
+        if (!liveVoiceActive) return;
+        if (!finalSpoken.trim()) {
+          startLiveVoiceTurn();
+          return;
+        }
+        statusEl.textContent = 'Thinking...';
+        const reply = await handleSendOrStop(finalSpoken.trim());
+        if (!liveVoiceActive) return;
+
+        statusEl.textContent = 'Speaking...';
+        const cleanSpeech = (reply || 'Done.').replace(/```[\s\S]*?```/g, 'Code block generated on screen.').replace(/[#*`_]/g, '');
+        const utter = new SpeechSynthesisUtterance(cleanSpeech.slice(0, 1200));
+        utter.onend = () => {
+          if (liveVoiceActive) startLiveVoiceTurn();
+        };
+        window.speechSynthesis.speak(utter);
+      };
+
+      try { liveRec.start(); } catch (_) {}
+    }
+
+    let dictationRec = null;
+    function toggleVoiceDictation() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return alert('Speech dictation is not supported in this browser.');
+      const btn = document.getElementById('mic-btn');
+
+      if (dictationRec) {
+        dictationRec.stop();
+        dictationRec = null;
+        btn.classList.remove('text-red-400');
+        return;
       }
+
+      dictationRec = new SpeechRec();
+      dictationRec.lang = 'en-US';
+      btn.classList.add('text-red-400');
+      dictationRec.onresult = (e) => {
+        const input = document.getElementById('prompt-input');
+        input.value = (input.value ? input.value + ' ' : '') + e.results[0][0].transcript;
+        autoResizeTextarea(input);
+      };
+      dictationRec.onend = () => {
+        dictationRec = null;
+        btn.classList.remove('text-red-400');
+      };
+      dictationRec.start();
     }
 
-    function autoResizeTextarea(el) {
-      el.style.height = 'auto';
-      el.style.height = Math.min(el.scrollHeight, 192) + 'px';
-    }
-
+    // ==========================================
+    // 8. FILE ATTACHMENTS (IMAGES, CSV, EXCEL, CODE)
+    // ==========================================
     function handleFileSelect(e) {
       const files = Array.from(e.target.files || []);
       files.forEach(file => {
@@ -944,8 +1407,19 @@
             renderAttachmentPreview();
           };
           reader.readAsDataURL(file);
+        } else if (/\.(xlsx|xls)$/i.test(file.name) && window.XLSX) {
+          reader.onload = (ev) => {
+            const wb = XLSX.read(ev.target.result, { type: 'array' });
+            const csvText = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]);
+            const csvName = file.name.replace(/\.(xlsx|xls)$/i, '.csv');
+            state.uploadedDatasets[csvName] = csvText;
+            state.attachments.push({ type: 'text', name: csvName, content: csvText });
+            renderAttachmentPreview();
+          };
+          reader.readAsArrayBuffer(file);
         } else {
           reader.onload = () => {
+            state.uploadedDatasets[file.name] = reader.result;
             state.attachments.push({ type: 'text', name: file.name, content: reader.result });
             renderAttachmentPreview();
           };
@@ -966,7 +1440,7 @@
       box.classList.add('flex');
       box.innerHTML = state.attachments.map((att, i) => `
         <div class="flex items-center gap-2 bg-gptComposer border border-white/15 px-3 py-1 rounded-full text-xs text-gray-200">
-          <span class="truncate max-w-[140px]">${escapeHtml(att.name)}</span>
+          <span class="truncate max-w-[150px]">${escapeHtml(att.name)}</span>
           <button onclick="removeAttachment(${i})" class="text-gptMuted hover:text-white">&times;</button>
         </div>
       `).join('');
@@ -977,9 +1451,57 @@
       renderAttachmentPreview();
     }
 
-    function openCodeInCanvas(code) {
+    // ==========================================
+    // 9. UI HELPERS, CANVAS & WORKSPACE BACKUP
+    // ==========================================
+    function setGenerating(flag) {
+      state.isGenerating = flag;
+      const icon = document.getElementById('send-icon');
+      icon.setAttribute('data-lucide', flag ? 'square' : 'arrow-up');
+      lucide.createIcons();
+    }
+
+    function toggleFeature(feat) {
+      state.features[feat] = !state.features[feat];
+      const btn = document.getElementById(`toggle-${feat}`);
+      if (state.features[feat]) {
+        btn.classList.add('bg-sky-500/20', 'text-sky-300', 'border-sky-400/40');
+        btn.classList.remove('text-gray-300', 'border-white/10');
+      } else {
+        btn.classList.remove('bg-sky-500/20', 'text-sky-300', 'border-sky-400/40');
+        btn.classList.add('text-gray-300', 'border-white/10');
+      }
+    }
+
+    function useStarterPrompt(prompt, featToEnable = null) {
+      if (featToEnable && !state.features[featToEnable]) toggleFeature(featToEnable);
+      const input = document.getElementById('prompt-input');
+      input.value = prompt;
+      autoResizeTextarea(input);
+      handleSendOrStop();
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendOrStop();
+      }
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 192) + 'px';
+    }
+
+    function openCodeInCanvas(code, ext = 'html') {
       state.latestCanvasCode = code;
-      document.getElementById('canvas-iframe').srcdoc = code;
+      state.latestCanvasExt = ext;
+      document.getElementById('canvas-title').textContent = 'Live HTML Canvas';
+      document.getElementById('python-output-view').classList.add('hidden');
+      document.getElementById('canvas-code-view').classList.add('hidden');
+      const iframe = document.getElementById('canvas-iframe');
+      iframe.classList.remove('hidden');
+      iframe.srcdoc = code;
       document.getElementById('canvas-code-view').textContent = code;
       toggleCanvas(true);
     }
@@ -993,56 +1515,29 @@
 
     function switchCanvasTab(tab) {
       const iframe = document.getElementById('canvas-iframe');
+      const pyOut = document.getElementById('python-output-view');
       const codeView = document.getElementById('canvas-code-view');
       const btnPrev = document.getElementById('tab-preview');
       const btnCode = document.getElementById('tab-code');
 
       if (tab === 'preview') {
-        iframe.classList.remove('hidden');
         codeView.classList.add('hidden');
+        if (state.latestCanvasExt === 'py') pyOut.classList.remove('hidden');
+        else iframe.classList.remove('hidden');
         btnPrev.className = 'px-2.5 py-1 rounded-md text-xs font-medium bg-white/15 text-white';
         btnCode.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-gptMuted hover:text-white';
       } else {
         iframe.classList.add('hidden');
+        pyOut.classList.add('hidden');
         codeView.classList.remove('hidden');
         btnCode.className = 'px-2.5 py-1 rounded-md text-xs font-medium bg-white/15 text-white';
         btnPrev.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-gptMuted hover:text-white';
       }
     }
 
-    function copyCanvasCode() {
-      if (state.latestCanvasCode) navigator.clipboard.writeText(state.latestCanvasCode);
-    }
-
-    let recognition = null;
-    function toggleVoiceInput() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return alert('Voice dictation is not supported in this browser.');
-      const btn = document.getElementById('mic-btn');
-
-      if (recognition) {
-        recognition.stop();
-        recognition = null;
-        btn.classList.remove('recording-ring', 'text-red-400');
-        return;
-      }
-
-      recognition = new SpeechRec();
-      recognition.lang = 'en-US';
-      recognition.interimResults = false;
-      btn.classList.add('recording-ring', 'text-red-400');
-
-      recognition.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        const input = document.getElementById('prompt-input');
-        input.value = (input.value ? input.value + ' ' : '') + transcript;
-        autoResizeTextarea(input);
-      };
-      recognition.onend = () => {
-        recognition = null;
-        btn.classList.remove('recording-ring', 'text-red-400');
-      };
-      recognition.start();
+    function downloadCanvasFile() {
+      if (!state.latestCanvasCode) return;
+      triggerFileDownload(state.latestCanvasCode, `asta-canvas.${state.latestCanvasExt || 'txt'}`, 'text/plain');
     }
 
     function speakMessage(idx) {
@@ -1062,19 +1557,51 @@
       const chat = getCurrentChat();
       if (!chat || state.isGenerating) return;
       chat.messages = chat.messages.slice(0, idx);
-      renderMessages();
+      renderMessages(true);
       await generateAssistantReply(chat);
     }
 
     function exportCurrentChat() {
       const chat = getCurrentChat();
-      if (!chat) return;
+      if (!chat) return alert('Open a chat first to export.');
       const md = `# ${chat.title}\n\n` + chat.messages.map(m => `### ${m.role.toUpperCase()}\n${m.content}`).join('\n\n---\n\n');
-      const blob = new Blob([md], { type: 'text/markdown' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${chat.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`;
-      a.click();
+      triggerFileDownload(md, `${chat.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`, 'text/markdown');
+    }
+
+    function exportFullWorkspace() {
+      const bundle = {
+        version: 'asta-pro-1',
+        exportedAt: new Date().toISOString(),
+        chats: state.chats,
+        customGPTs: state.customGPTs,
+        memory: state.memory
+      };
+      triggerFileDownload(JSON.stringify(bundle, null, 2), `asta-workspace-${Date.now()}.json`, 'application/json');
+    }
+
+    function importFullWorkspace(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.chats)) state.chats = data.chats;
+          if (Array.isArray(data.customGPTs)) state.customGPTs = data.customGPTs;
+          if (data.memory) state.memory = data.memory;
+          persistChats();
+          localStorage.setItem('asta_custom_gpts', JSON.stringify(state.customGPTs));
+          localStorage.setItem('asta_memory', JSON.stringify(state.memory));
+          renderChatList();
+          renderGPTsModal();
+          updateMemoryBadge();
+          closeModal('workspace-modal');
+          alert('Workspace imported successfully.');
+        } catch (_) {
+          alert('Invalid workspace JSON file.');
+        }
+      };
+      reader.readAsText(file);
     }
 
     function toggleSidebar(force) {
@@ -1090,6 +1617,7 @@
         document.getElementById('system-prompt-input').value = state.memory.systemPrompt;
         document.getElementById('memory-notes-input').value = state.memory.notes;
       }
+      if (id === 'gpts-modal') renderGPTsModal();
       const el = document.getElementById(id);
       el.classList.remove('hidden');
       el.classList.add('flex');
