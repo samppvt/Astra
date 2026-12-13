@@ -1770,7 +1770,18 @@ ${code}
 
       // Attach visual ChatGPT-style weather card when weather/temp is requested
       const isWeatherAsk = /\b(weather|temp|temperature|forecast|rain|humid|climate|hot|cold)\b/i.test(promptText);
-      if (isWeatherAsk) {
+     if (isWeatherAsk) {
+        if (fetchedCityCard) {
+          chat.messages[assistantIdx].weatherCard = fetchedCityCard;
+        } else {
+          if (!state.env.latestWeatherCard) {
+            await refreshLiveEnvironment(false);
+          }
+          if (state.env.latestWeatherCard) {
+            chat.messages[assistantIdx].weatherCard = { ...state.env.latestWeatherCard };
+          }
+        }
+      }
         if (fetchedCityCard) {
           chat.messages[assistantIdx].weatherCard = fetchedCityCard;
         } else {
