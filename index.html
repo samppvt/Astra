@@ -819,7 +819,84 @@
         scrollToBottom(false);
       }
     }
+const ASTA_LOADING_QUIPS = [
+      'Channeling the 5-leaf grimoire...',
+      'Connecting neural constellations...',
+      'Distilling pure logic...',
+      'Weaving quantum syntax...',
+      'Charging anti-magic core...',
+      'Almost ready — polishing the answer...'
+    ];
 
+    let loadingInterval = null;
+    let manaChargeCount = 0;
+
+    function createCreativeLoaderHTML() {
+      const initialQuip = ASTA_LOADING_QUIPS[Math.floor(Math.random() * ASTA_LOADING_QUIPS.length)];
+      return `
+        <div onclick="triggerLoaderBurst(event, this)" class="asta-loader-card relative inline-flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-gptComposer/90 hover:bg-gptComposer border border-white/10 hover:border-sky-400/40 cursor-pointer select-none transition group shadow-md" title="Click to charge mana!">
+          <div class="relative w-9 h-9 flex items-center justify-center shrink-0">
+            <div class="asta-orbit-outer absolute inset-0 rounded-full border-2 border-dashed border-purple-400/70"></div>
+            <div class="asta-orbit-inner absolute inset-1 rounded-full border-2 border-dotted border-sky-400/80"></div>
+            <span class="text-base group-hover:scale-125 transition-transform">☘️</span>
+          </div>
+          <div class="space-y-0.5 pr-1">
+            <div class="flex items-center gap-2">
+              <span class="asta-loader-text text-xs font-medium text-gray-200">${initialQuip}</span>
+              <span class="asta-mana-badge text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                ⚡ ${manaChargeCount}
+              </span>
+            </div>
+            <p class="text-[10px] text-gptMuted">Tap orb to boost • Streaming live</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function triggerLoaderBurst(e, cardEl) {
+      manaChargeCount++;
+      const badge = cardEl.querySelector('.asta-mana-badge');
+      const textEl = cardEl.querySelector('.asta-loader-text');
+      if (badge) badge.textContent = `⚡ ${manaChargeCount}`;
+      if (textEl) textEl.textContent = ASTA_LOADING_QUIPS[manaChargeCount % ASTA_LOADING_QUIPS.length];
+
+      const rect = cardEl.getBoundingClientRect();
+      const originX = e.clientX - rect.left;
+      const originY = e.clientY - rect.top;
+      const colors = ['#38BDF8', '#C084FC', '#34D399', '#FBBF24'];
+
+      for (let i = 0; i < 8; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'asta-spark';
+        const angle = (Math.PI * 2 * i) / 8;
+        const dist = 28 + Math.random() * 24;
+        spark.style.left = `${originX}px`;
+        spark.style.top = `${originY}px`;
+        spark.style.backgroundColor = colors[i % colors.length];
+        spark.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        spark.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        cardEl.appendChild(spark);
+        setTimeout(() => spark.remove(), 650);
+      }
+    }
+
+    function startLoaderQuipCycle() {
+      stopLoaderQuipCycle();
+      let step = 0;
+      loadingInterval = setInterval(() => {
+        const textEl = document.querySelector('.asta-loader-text');
+        if (!textEl) return stopLoaderQuipCycle();
+        step = (step + 1) % ASTA_LOADING_QUIPS.length;
+        textEl.textContent = ASTA_LOADING_QUIPS[step];
+      }, 1800);
+    }
+
+    function stopLoaderQuipCycle() {
+      if (loadingInterval) {
+        clearInterval(loadingInterval);
+        loadingInterval = null;
+      }
+    }
     function buildMessageHTML(msg, idx) {
       if (msg.role === 'user') {
         const imgs = (msg.images || []).map(src => `<img src="${src}" class="max-h-52 rounded-2xl mb-2 border border-white/10" />`).join('');
@@ -853,7 +930,9 @@
         `;
       }
 
-      const rendered = marked.parse(msg.content || '<span class="inline-block w-2 h-4 bg-gray-400 animate-pulse rounded-xs"></span>');
+      const rendered = msg.content
+        ? marked.parse(msg.content)
+        : createCreativeLoaderHTML();
       return `
         <div class="max-w-3xl mx-auto flex items-start gap-3.5 group">
           <div class="w-7 h-7 rounded-full overflow-hidden border border-white/15 bg-black shrink-0 mt-1 flex items-center justify-center">
@@ -1478,6 +1557,7 @@ ${code}
     // 9. UI HELPERS, CANVAS & WORKSPACE BACKUP
     // ==========================================
     function setGenerating(flag) {
+      if (flag) startLoaderQuipCycle(); else stopLoaderQuipCycle();
       state.isGenerating = flag;
       const icon = document.getElementById('send-icon');
       icon.setAttribute('data-lucide', flag ? 'square' : 'arrow-up');
