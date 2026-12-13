@@ -347,7 +347,7 @@
             </div>
 
             <div class="flex items-center justify-between text-[11px] text-gptMuted mt-2 px-1">
-              <span>Asta Pro • Paste images (Ctrl+V), Python Sandbox, Live Web, Weather & Voice</span>
+              <span>Asta Pro • Click any attached image or file chip to preview</span>
               <span id="mobile-depth-indicator" class="sm:hidden text-gray-300 cursor-pointer underline" onclick="cycleResponseDepth()">Style: Balanced</span>
             </div>
           </div>
@@ -380,6 +380,28 @@
     </div>
   </div>
 
+  <!-- Attachment Preview Lightbox Modal -->
+  <div id="preview-modal" onclick="if(event.target===this) closeModal('preview-modal')" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <i id="preview-modal-icon" data-lucide="file-text" class="w-4 h-4 text-sky-400 shrink-0"></i>
+          <span id="preview-modal-title" class="text-xs sm:text-sm font-medium text-white truncate">Attachment Preview</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="preview-download-btn" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-gray-200 cursor-pointer" title="Download">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Download</span>
+          </button>
+          <button onclick="closeModal('preview-modal')" class="p-1.5 rounded-lg text-gptMuted hover:text-white hover:bg-white/10 cursor-pointer" title="Close preview (Esc)">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div id="preview-modal-body" class="p-4 overflow-auto flex-1 flex items-center justify-center bg-[#141414]"></div>
+    </div>
+  </div>
+
   <!-- Live Voice Overlay -->
   <div id="voice-overlay" class="fixed inset-0 z-50 bg-[#171717]/95 backdrop-blur-md hidden flex-col items-center justify-between p-8">
     <div class="w-full max-w-md flex items-center justify-between text-xs text-gptMuted">
@@ -408,7 +430,7 @@
   </div>
 
   <!-- Projects & Custom GPTs Modal -->
-  <div id="gpts-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+  <div id="gpts-modal" onclick="if(event.target===this) closeModal('gpts-modal')" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
         <h3 class="text-sm font-semibold text-white">Projects & Custom GPTs</h3>
@@ -432,7 +454,7 @@
   </div>
 
   <!-- Connectors & Scheduled Agent Tasks Modal -->
-  <div id="agents-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+  <div id="agents-modal" onclick="if(event.target===this) closeModal('agents-modal')" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
         <h3 class="text-sm font-semibold text-white">API Connectors & Scheduled Agent Tasks</h3>
@@ -469,7 +491,7 @@
   </div>
 
   <!-- Settings Modal -->
-  <div id="settings-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+  <div id="settings-modal" onclick="if(event.target===this) closeModal('settings-modal')" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
         <h3 class="text-sm font-semibold text-white">API & Model Settings</h3>
@@ -514,7 +536,7 @@
   </div>
 
   <!-- Memory & Preferences Modal -->
-  <div id="memory-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+  <div id="memory-modal" onclick="if(event.target===this) closeModal('memory-modal')" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
         <h3 class="text-sm font-semibold text-white">Persistent Memory & User Preferences</h3>
@@ -548,7 +570,7 @@
   </div>
 
   <!-- Workspace Backup & Share Modal -->
-  <div id="workspace-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+  <div id="workspace-modal" onclick="if(event.target===this) closeModal('workspace-modal')" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-gptComposer border border-white/15 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-white/10">
         <h3 class="text-sm font-semibold text-white">Workspace Backup & Sharing</h3>
@@ -671,8 +693,60 @@
     }
 
     // ==========================================
-    // CLIPBOARD PASTE, DRAG-DROP & FILE ATTACHMENTS
+    // ATTACHMENT LIGHTBOX PREVIEW, PASTE & DRAG-DROP
     // ==========================================
+    function openAttachmentPreview(type, title, payload) {
+      const titleEl = document.getElementById('preview-modal-title');
+      const bodyEl = document.getElementById('preview-modal-body');
+      const iconEl = document.getElementById('preview-modal-icon');
+      const dlBtn = document.getElementById('preview-download-btn');
+      if (!titleEl || !bodyEl) return;
+
+      titleEl.textContent = title || 'Attachment Preview';
+      if (type === 'image') {
+        if (iconEl) iconEl.setAttribute('data-lucide', 'image');
+        bodyEl.innerHTML = `<img src="${payload}" alt="${escapeHtml(title)}" class="max-h-[74vh] max-w-full rounded-xl object-contain shadow-lg" />`;
+        if (dlBtn) {
+          dlBtn.classList.remove('hidden');
+          dlBtn.classList.add('inline-flex');
+          dlBtn.onclick = () => {
+            const a = document.createElement('a');
+            a.href = payload;
+            a.download = title || 'asta-image.png';
+            a.click();
+          };
+        }
+      } else {
+        if (iconEl) iconEl.setAttribute('data-lucide', 'file-text');
+        bodyEl.innerHTML = `<pre class="w-full h-full max-h-[72vh] overflow-auto bg-[#0D0D0D] border border-white/10 rounded-xl p-4 text-xs font-mono text-gray-200 whitespace-pre-wrap leading-relaxed self-start">${escapeHtml(payload || 'No text content extracted.')}</pre>`;
+        if (dlBtn) {
+          dlBtn.classList.remove('hidden');
+          dlBtn.classList.add('inline-flex');
+          dlBtn.onclick = () => triggerFileDownload(payload || '', title || 'document.txt', 'text/plain');
+        }
+      }
+      refreshIcons();
+      openModal('preview-modal');
+    }
+
+    function previewStagedAttachment(i) {
+      const att = state.attachments[i];
+      if (!att) return;
+      openAttachmentPreview(att.type, att.name, att.type === 'image' ? att.dataUrl : att.content);
+    }
+
+    function previewSentAttachment(msgIdx, attIdx, isImage) {
+      const chat = getCurrentChat();
+      const msg = chat?.messages[msgIdx];
+      if (!msg) return;
+      if (isImage && msg.images?.[attIdx]) {
+        openAttachmentPreview('image', `Image ${attIdx + 1}.png`, msg.images[attIdx]);
+      } else if (!isImage && msg.attachedDocs?.[attIdx]) {
+        const doc = msg.attachedDocs[attIdx];
+        openAttachmentPreview('text', doc.name, doc.content);
+      }
+    }
+
     function resizeImageDataUrl(dataUrl, maxDim = 1400, quality = 0.86) {
       return new Promise((resolve) => {
         const img = new Image();
@@ -790,10 +864,18 @@
       box.classList.remove('hidden');
       box.classList.add('flex');
       box.innerHTML = state.attachments.map((att, i) => `
-        <div class="flex items-center gap-2 bg-gptComposer border border-white/15 px-2.5 py-1.5 rounded-2xl text-xs text-gray-200 shadow">
-          ${att.type === 'image' ? `<img src="${att.dataUrl}" class="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0" />` : `<i data-lucide="file-text" class="w-4 h-4 text-sky-400 shrink-0"></i>`}
-          <span class="truncate max-w-[140px]">${escapeHtml(att.name)}</span>
-          <button onclick="removeAttachment(${i})" class="text-gptMuted hover:text-white pl-1 text-base leading-none cursor-pointer" title="Remove">&times;</button>
+        <div class="flex items-center gap-2 bg-gptComposer border border-white/15 hover:border-sky-400/50 px-2.5 py-1.5 rounded-2xl text-xs text-gray-200 shadow transition">
+          <button onclick="previewStagedAttachment(${i})" class="flex items-center gap-2 text-left cursor-pointer group" title="Click to preview">
+            ${att.type === 'image'
+              ? `<img src="${att.dataUrl}" class="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0 group-hover:scale-105 transition" />`
+              : `<div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-4 h-4 text-sky-400"></i></div>`
+            }
+            <div class="min-w-0">
+              <div class="truncate max-w-[140px] font-medium group-hover:text-sky-300 transition">${escapeHtml(att.name)}</div>
+              <div class="text-[10px] text-gptMuted">Click to preview</div>
+            </div>
+          </button>
+          <button onclick="removeAttachment(${i})" class="text-gptMuted hover:text-white pl-1.5 text-base leading-none cursor-pointer" title="Remove">&times;</button>
         </div>
       `).join('');
       refreshIcons();
@@ -1139,8 +1221,15 @@
     }
 
     // ==========================================
-    // INITIALIZATION, PREFERENCES & SCROLL LOCK
+    // INITIALIZATION, KEYBOARD ESCAPE & SCROLL LOCK
     // ==========================================
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['preview-modal', 'gpts-modal', 'agents-modal', 'settings-modal', 'memory-modal', 'workspace-modal'].forEach(closeModal);
+        if (liveVoiceActive) closeLiveVoiceMode();
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       try {
         refreshIcons();
@@ -1580,7 +1669,7 @@
             <h1 class="text-2xl sm:text-[28px] font-semibold text-white tracking-tight mb-2">
               What can I help with?
             </h1>
-            <p class="text-xs text-gptMuted mb-6">Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span> • Paste screenshots with <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-gray-200 font-mono">Ctrl+V</kbd></p>
+            <p class="text-xs text-gptMuted mb-6">Agent: <span class="text-gray-300 font-medium">${escapeHtml(gpt.name)}</span> • Paste screenshots (<kbd class="px-1.5 py-0.5 rounded bg-white/10 text-gray-200 font-mono">Ctrl+V</kbd>) or upload files &amp; click to preview</p>
             <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
               <button onclick="useStarterPrompt('What is the current temperature and live weather here?')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-transparent hover:bg-gptComposer border border-white/15 text-xs text-gray-300 transition cursor-pointer">
                 <i data-lucide="cloud-sun" class="w-3.5 h-3.5 text-amber-400"></i> Live Weather
@@ -1616,12 +1705,23 @@
 
     function buildMessageHTML(msg, idx) {
       if (msg.role === 'user') {
-        const imgs = (msg.images || []).map(src => `<img src="${src}" class="max-h-60 rounded-2xl mb-2 border border-white/15" />`).join('');
+        const imgs = (msg.images || []).map((src, imgIdx) => `
+          <img src="${src}" onclick="previewSentAttachment(${idx}, ${imgIdx}, true)" class="max-h-60 rounded-2xl mb-2 border border-white/15 cursor-zoom-in hover:opacity-95 transition" title="Click to enlarge" />
+        `).join('');
+
+        const docs = (msg.attachedDocs || []).map((doc, docIdx) => `
+          <button onclick="previewSentAttachment(${idx}, ${docIdx}, false)" class="inline-flex items-center gap-2 px-3 py-1.5 mb-2 mr-1.5 rounded-xl bg-black/30 hover:bg-black/50 border border-white/15 text-xs text-sky-300 transition cursor-pointer" title="Click to view document content">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span class="truncate max-w-[180px]">${escapeHtml(doc.name)}</span>
+          </button>
+        `).join('');
+
         return `
           <div class="max-w-3xl mx-auto flex justify-end">
             <div class="max-w-[82%] sm:max-w-[72%] bg-gptComposer text-gray-100 rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed">
               ${imgs}
-              <div class="whitespace-pre-wrap">${escapeHtml(msg.displayContent || msg.content)}</div>
+              ${docs ? `<div class="flex flex-wrap">${docs}</div>` : ''}
+              ${msg.displayContent ? `<div class="whitespace-pre-wrap">${escapeHtml(msg.displayContent)}</div>` : ''}
             </div>
           </div>
         `;
@@ -1635,7 +1735,7 @@
             </div>
             <div class="space-y-2 max-w-md">
               <div class="rounded-2xl overflow-hidden border border-white/15 bg-black">
-                <img src="${msg.generatedImage}" alt="Generated Image" class="w-full h-auto block" />
+                <img src="${msg.generatedImage}" onclick="openAttachmentPreview('image', 'Generated-Image.png', '${msg.generatedImage}')" alt="Generated Image" class="w-full h-auto block cursor-zoom-in" title="Click to enlarge" />
               </div>
               <div class="flex items-center gap-2">
                 <a href="${msg.generatedImage}" download="asta-image-${Date.now()}.png" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gptComposer hover:bg-white/15 text-xs text-gray-200 transition">
@@ -1938,7 +2038,7 @@ ${code}
       const rawText = voicePromptOverride !== null ? voicePromptOverride.trim() : input.value.trim();
       if (!rawText && state.attachments.length === 0) return;
 
-      const text = rawText || 'Analyze the attached image(s) and answer thoroughly.';
+      const text = rawText || 'Analyze the attached image(s)/file(s) and answer thoroughly.';
       if (rawText) autoLearnUserPreferences(rawText);
 
       if (!state.currentChatId) {
@@ -1953,14 +2053,19 @@ ${code}
 
       const chat = getCurrentChat();
       const images = state.attachments.filter(a => a.type === 'image').map(a => a.dataUrl);
-      const textFiles = state.attachments.filter(a => a.type === 'text').map(a => `\n\n--- Attached File: ${a.name} ---\n${a.content.slice(0, 12000)}`).join('');
-      const nonImageNames = state.attachments.filter(a => a.type !== 'image').map(a => a.name);
+      const attachedDocs = state.attachments
+        .filter(a => a.type === 'text')
+        .map(a => ({ name: a.name, content: a.content.slice(0, 15000) }));
+      const textFiles = attachedDocs
+        .map(d => `\n\n--- Attached File: ${d.name} ---\n${d.content.slice(0, 12000)}`)
+        .join('');
 
       chat.messages.push({
         role: 'user',
-        displayContent: rawText + (nonImageNames.length ? `\n[Attached: ${nonImageNames.join(', ')}]` : ''),
+        displayContent: rawText,
         content: text + textFiles,
-        images
+        images,
+        attachedDocs
       });
 
       if (voicePromptOverride === null) {
@@ -2602,12 +2707,14 @@ ${code}
       if (id === 'gpts-modal') renderGPTsModal();
       if (id === 'agents-modal') renderAgentsModal();
       const el = document.getElementById(id);
+      if (!el) return;
       el.classList.remove('hidden');
       el.classList.add('flex');
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.classList.add('hidden');
       el.classList.remove('flex');
     }
